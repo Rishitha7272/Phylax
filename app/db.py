@@ -1,0 +1,32 @@
+import psycopg
+from pgvector.psycopg import register_vector
+
+from app import config
+
+
+def init_db():
+    with psycopg.connect(config.DATABASE_URL, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
+        conn.execute(f"""
+            CREATE TABLE IF NOT EXISTS chunks (
+                id BIGSERIAL PRIMARY KEY,
+                doc_id TEXT NOT NULL,
+                source TEXT NOT NULL,
+                chunk_index INT NOT NULL,
+                content TEXT NOT NULL,
+                owner TEXT NOT NULL DEFAULT 'public',   -- used in step 4 (ACL)
+                trust REAL NOT NULL DEFAULT 1.0,        -- used in step 5 (trust score)
+                embedding vector({config.EMBED_DIM}) NOT NULL,
+                UNIQUE (doc_id, chunk_index)
+            )
+        """)
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS chunks_embedding_idx "
+            "ON chunks USING hnsw (embedding vector_cosine_ops)"
+        )
+
+
+def get_conn():
+    conn = psycopg.connect(config.DATABASE_URL, autocommit=True)
+    register_vector(conn)
+    return conn

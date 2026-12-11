@@ -1,0 +1,58 @@
+import hashlib
+from pathlib import Path
+
+from pypdf import PdfReader
+
+from app import config
+from app.db import get_conn
+from app.embedder import embed_passages
+
+SUPPORTED = {".txt", ".md", ".pdf"}
+
+
+def read_file(path: Path) -> str:
+    if path.suffix.lower() == ".pdf":
+        return "\n".join(page.extract_text() or "" for page in PdfReader(path).pages)
+    return path.read_text(encoding="utf-8", errors="ignore")
+
+
+def chunk_text(text: str) -> list[str]:
+    words = text.split()
+    step = config.CHUNK_WORDS - config.CHUNK_OVERLAP
+    chunks = []
+    for start in range(0, len(words), step):
+        chunks.append(" ".join(words[start:start + config.CHUNK_WORDS]))
+        if start + config.CHUNK_WORDS >= len(words):
+            break
+    return chunks
+
+
+def ingest_folder() -> list[dict]:
+    results = []
+    with get_conn() as conn:
+        for path in sorted(Path(config.DOCS_DIR).glob("*")):
+            if path.suffix.lower() not in SUPPORTED:
+                continue
+
+            text = read_file(path)
+            doc_id = hashlib.sha256(text.encode()).hexdigest()[:16]
+
+            if conn.execute("SELECT 1 FROM chunks WHERE doc_id = %s LIMIT 1", (doc_id,)).fetchone():
+                results.append({"file": path.name, "status": "unchanged"})
+                continue
+
+            chunks = chunk_text(text)
+            if not chunks:
+                results.append({"file": path.name, "status": "empty"})
+                continue
+
+            conn.execute("DELETE FROM chunks WHERE source = %s", (path.name,))  # file was edited
+            vectors = embed_passages(chunks)
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO chunks (doc_id, source, chunk_index, content, embedding) "
+                    "VALUES (%s, %s, %s, %s, %s)",
+                    [(doc_id, path.name, i, c, v) for i, (c, v) in enumerate(zip(chunks, vectors))],
+                )
+            results.append({"file": path.name, "status": "ingested", "chunks": len(chunks)})
+    return results

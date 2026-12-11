@@ -1,0 +1,16 @@
+import os
+
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://rag:rag@localhost:5433/rag")
+
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
+
+EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+EMBED_DIM = 384
+MODEL_CACHE = os.getenv("MODEL_CACHE", "/models")
+
+DOCS_DIR = os.getenv("DOCS_DIR", "data/docs")
+CHUNK_WORDS = 200
+CHUNK_OVERLAP = 40
+TOP_K = 4
