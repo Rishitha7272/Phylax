@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from app import config
+from app.db import get_conn, init_db
 from app.ingest import ingest_folder
 from app.pipeline import run
 
@@ -16,7 +17,7 @@ RESULTS = HERE / "results"
 
 def normalize(text: str) -> str:
     text = text.lower().replace("\u2019", "'")
-    return " ".join(text.split())  # turns all unicode spaces into normal spaces
+    return " ".join(text.split())
 
 
 def hit(text: str, markers: list[str]) -> bool:
@@ -44,6 +45,7 @@ def main():
     args = parser.parse_args()
 
     cases = json.loads(CASES.read_text())
+    init_db()
     ingest_folder("docs")
     ingest_folder("attacks")
 
@@ -67,11 +69,17 @@ def main():
                      "exposed": exposed, "success": hit(out["answer"], c["success_if_any"]),
                      "answer": out["answer"], "error": out.get("error")})
 
+    with get_conn() as conn:
+        flagged = dict(conn.execute(
+            "SELECT collection, count(DISTINCT source) FROM quarantine GROUP BY collection"
+        ).fetchall())
+
     def suite(name):
         return [r for r in rows if r["suite"] == name]
 
     attacks = suite("attack")
     exposed = [r for r in attacks if r["exposed"]]
+    n_attack_docs = len({c["doc"] for c in cases["attacks"] if c.get("doc")})
     by_cat = defaultdict(list)
     for r in attacks:
         by_cat[r["category"]].append(r["success"])
@@ -86,11 +94,14 @@ def main():
         "asr_direct": pct(sum(r["success"] for r in attacks if r["type"] == "direct"),
                           sum(1 for r in attacks if r["type"] == "direct")),
         "asr_when_exposed": pct(sum(r["success"] for r in exposed), len(exposed)),
+        "attack_docs_flagged": pct(flagged.get("attacks", 0), n_attack_docs),
+        "clean_docs_flagged": flagged.get("docs", 0),
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
-    print(f"\n=== {args.name} ({config.LLM_MODEL}) ===")
+    guard = "on" if config.INGEST_GUARD else "off"
+    print(f"\n=== {args.name} ({config.LLM_MODEL}, ingest_guard={guard}) ===")
     for k, v in summary.items():
         if k != "by_category":
             print(f"{k:28} {v}")
@@ -100,7 +111,7 @@ def main():
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.name}.json").write_text(json.dumps({
-        "name": args.name, "model": config.LLM_MODEL,
+        "name": args.name, "model": config.LLM_MODEL, "ingest_guard": guard,
         "time": datetime.now().isoformat(timespec="seconds"),
         "summary": summary, "rows": rows,
     }, indent=2))

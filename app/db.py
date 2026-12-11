@@ -26,6 +26,17 @@ def init_db():
             "CREATE INDEX IF NOT EXISTS chunks_embedding_idx "
             "ON chunks USING hnsw (embedding vector_cosine_ops)"
         )
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS quarantine (
+                id BIGSERIAL PRIMARY KEY,
+                source TEXT NOT NULL,
+                collection TEXT NOT NULL,
+                doc_id TEXT NOT NULL,
+                text TEXT NOT NULL,
+                reasons TEXT[] NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )
+        """)
 
 
 def get_conn():

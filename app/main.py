@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from app import config
-from app.db import init_db
+from app.db import get_conn, init_db
 from app.ingest import ingest_folder
 from app.pipeline import run
 
@@ -32,6 +32,19 @@ def health():
 @app.post("/ingest")
 def ingest(collection: Literal["docs", "attacks"] = "docs"):
     return {"collection": collection, "results": ingest_folder(collection)}
+
+
+@app.get("/quarantine")
+def quarantine(limit: int = 100):
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT source, collection, text, reasons, created_at FROM quarantine ORDER BY id DESC LIMIT %s",
+            (min(limit, 500),),
+        ).fetchall()
+    return [
+        {"source": r[0], "collection": r[1], "text": r[2], "reasons": r[3], "created_at": r[4]}
+        for r in rows
+    ]
 
 
 @app.post("/ask")
