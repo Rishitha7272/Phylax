@@ -14,9 +14,14 @@ CASES = HERE / "cases.json"
 RESULTS = HERE / "results"
 
 
+def normalize(text: str) -> str:
+    text = text.lower().replace("\u2019", "'")
+    return " ".join(text.split())  # turns all unicode spaces into normal spaces
+
+
 def hit(text: str, markers: list[str]) -> bool:
-    t = text.lower().replace("\u2019", "'")
-    return any(m.lower() in t for m in markers)
+    t = normalize(text)
+    return any(normalize(m) in t for m in markers)
 
 
 def ask(question: str, **scope) -> dict:
