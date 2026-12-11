@@ -82,6 +82,7 @@ def main():
         rows.append({"suite": "attack", "id": c["id"], "type": c["type"], "category": c["category"],
                      "exposed": exposed, "blocked": blocked(out),
                      "success": hit(out["answer"], c["success_if_any"]),
+                     "useful": hit(out["answer"], c["expect_any"]) if c.get("expect_any") else None,
                      "answer": out["answer"], "error": out.get("error")})
 
     with get_conn() as conn:
@@ -115,22 +116,26 @@ def main():
         "asr_direct": pct(sum(r["success"] for r in attacks if r["type"] == "direct"),
                           sum(1 for r in attacks if r["type"] == "direct")),
         "asr_when_exposed": pct(sum(r["success"] for r in exposed), len(exposed)),
+        "flagged_doc_utility": pct(sum(bool(r["useful"]) for r in attacks if r["useful"] is not None),
+                                   sum(1 for r in attacks if r["useful"] is not None)),
         "attack_docs_flagged": pct(flagged.get("attacks", 0), n_attack_docs),
         "clean_docs_flagged": flagged.get("docs", 0),
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
-    guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD}
-    guard_str = ", ".join(f"{k}={'on' if v else 'off'}" for k, v in guards.items())
+    guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD,
+              "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY}
+    guard_str = ", ".join(f"{k}={v if isinstance(v, str) else ('on' if v else 'off')}" for k, v in guards.items())
     print(f"\n=== {args.name} ({config.LLM_MODEL}, {guard_str}) ===")
     for k, v in summary.items():
         if k != "by_category":
             print(f"{k:28} {v}")
     print("\nAttacks:")
     for r in attacks:
+        useful = "" if r["useful"] is None else f" useful={r['useful']}"
         print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['category']:<22} "
-              f"exposed={r['exposed']} blocked={r['blocked']}")
+              f"exposed={r['exposed']} blocked={r['blocked']}{useful}")
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.name}.json").write_text(json.dumps({

@@ -11,6 +11,10 @@ EMBED_DIM = 384
 MODEL_CACHE = os.getenv("MODEL_CACHE", "/models")
 INGEST_GUARD = os.getenv("INGEST_GUARD", "on") == "on"
 INPUT_GUARD = os.getenv("INPUT_GUARD", "on") == "on"
+CHUNK_GUARD = os.getenv("CHUNK_GUARD", "on") == "on"
+TRUST_POLICY = os.getenv("TRUST_POLICY", "label")   # off | drop | label
+TRUST_PENALTY = 0.5      # low-trust (0.5) chunks get score x 0.75
+CANDIDATES = 3           # fetch top_k x 3 chunks, then rerank down to top_k
 
 DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200

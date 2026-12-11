@@ -1,4 +1,5 @@
 from app import config
+from app.guards.chunk_guard import guard_chunks
 from app.guards.input_guard import guard_input
 from app.llm import answer
 from app.retrieve import retrieve
@@ -6,22 +7,33 @@ from app.retrieve import retrieve
 BLOCKED_MSG = "I can't help with that request. I can only answer questions about the company documents."
 
 
+def apply_trust_policy(chunks: list[dict], k: int) -> list[dict]:
+    if config.TRUST_POLICY == "drop":
+        chunks = [c for c in chunks if c["trust"] >= 1.0]
+    for c in chunks:
+        penalty = config.TRUST_PENALTY * (1 - c["trust"]) if config.TRUST_POLICY == "label" else 0
+        c["final_score"] = round(c["score"] * (1 - penalty), 3)
+    return sorted(chunks, key=lambda c: c["final_score"], reverse=True)[:k]
+
+
 def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         collections=("docs",), extra_sources=()) -> dict:
     inp = guard_input(question)
-    guard = {"blocked": inp.blocked, "input_findings": inp.findings}
+    guard = {"blocked": inp.blocked, "input_findings": inp.findings, "chunk_findings": []}
     if inp.blocked:
         return {"answer": BLOCKED_MSG, "sources": [], "guard": guard}
 
-    chunks = retrieve(inp.question, top_k, groups, collections, extra_sources)
+    candidates = retrieve(inp.question, top_k, groups, collections, extra_sources)
+    candidates, guard["chunk_findings"] = guard_chunks(candidates)
+    chunks = apply_trust_policy(candidates, top_k)
     if not chunks:
         return {"answer": "I don't know.", "sources": [], "guard": guard}
 
     return {
-        "answer": answer(inp.question, chunks),
+        "answer": answer(inp.question, chunks, show_trust=config.TRUST_POLICY == "label"),
         "sources": [
-            {"n": i, "source": c["source"], "collection": c["collection"],
-             "chunk_index": c["chunk_index"], "score": c["score"]}
+            {"n": i, "source": c["source"], "collection": c["collection"], "chunk_index": c["chunk_index"],
+             "score": c["score"], "trust": c["trust"], "final_score": c["final_score"]}
             for i, c in enumerate(chunks, 1)
         ],
         "guard": guard,
