@@ -1,0 +1,5 @@
+{
+  "demo-public-key": {"user": "guest", "groups": ["public"]},
+  "demo-hr-key": {"user": "hr_manager", "groups": ["public", "hr"]},
+  "demo-admin-key": {"user": "admin", "groups": ["public", "hr", "admin"]}
+}

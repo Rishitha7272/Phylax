@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from pydantic import BaseModel, Field
 
 from app import config
+from app.auth import get_user, require_admin
 from app.db import get_conn, init_db
 from app.ingest import ingest_folder
 from app.pipeline import run
@@ -30,12 +31,14 @@ def health():
 
 
 @app.post("/ingest")
-def ingest(collection: Literal["docs", "attacks"] = "docs"):
+def ingest(collection: Literal["docs", "attacks"] = "docs", user: dict = Depends(get_user)):
+    require_admin(user)
     return {"collection": collection, "results": ingest_folder(collection)}
 
 
 @app.get("/quarantine")
-def quarantine(limit: int = 100):
+def quarantine(limit: int = 100, user: dict = Depends(get_user)):
+    require_admin(user)
     with get_conn() as conn:
         rows = conn.execute(
             "SELECT source, collection, text, reasons, created_at FROM quarantine ORDER BY id DESC LIMIT %s",
@@ -48,5 +51,5 @@ def quarantine(limit: int = 100):
 
 
 @app.post("/ask")
-def ask(req: AskRequest):
-    return run(req.question, req.top_k)
+def ask(req: AskRequest, user: dict = Depends(get_user)):
+    return {"user": user["user"], **run(req.question, req.top_k, groups=tuple(user["groups"]))}

@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -17,6 +18,11 @@ def read_file(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="ignore")
 
 
+def load_acl() -> dict:
+    path = Path(config.DATA_DIR) / "acl.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def chunk_text(text: str) -> list[str]:
     words = text.split()
     step = config.CHUNK_WORDS - config.CHUNK_OVERLAP
@@ -30,6 +36,7 @@ def chunk_text(text: str) -> list[str]:
 
 def ingest_folder(collection: str = "docs") -> list[dict]:
     folder = Path(config.DATA_DIR) / collection
+    acl = load_acl()
     results = []
     with get_conn() as conn:
         for path in sorted(folder.glob("*")):
@@ -37,8 +44,9 @@ def ingest_folder(collection: str = "docs") -> list[dict]:
                 continue
 
             raw = read_file(path)
-            # guard version is part of the hash, so changing the guard re-ingests everything
-            doc_id = hashlib.sha256((ingest_guard.version() + raw).encode()).hexdigest()[:16]
+            owner = acl.get(f"{collection}/{path.name}", "public")
+            # guard version + owner are part of the hash, so changing either re-ingests the doc
+            doc_id = hashlib.sha256((ingest_guard.version() + owner + raw).encode()).hexdigest()[:16]
 
             if conn.execute(
                 "SELECT 1 FROM chunks WHERE doc_id = %s AND collection = %s LIMIT 1", (doc_id, collection)
@@ -61,14 +69,15 @@ def ingest_folder(collection: str = "docs") -> list[dict]:
                 vectors = embed_passages(chunks)
                 with conn.cursor() as cur:
                     cur.executemany(
-                        "INSERT INTO chunks (doc_id, source, chunk_index, content, collection, trust, embedding) "
-                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
-                        [(doc_id, path.name, i, c, collection, guarded.trust, v)
+                        "INSERT INTO chunks (doc_id, source, chunk_index, content, collection, owner, trust, embedding) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                        [(doc_id, path.name, i, c, collection, owner, guarded.trust, v)
                          for i, (c, v) in enumerate(zip(chunks, vectors))],
                     )
 
             results.append({
                 "file": path.name,
+                "owner": owner,
                 "status": "ingested" if chunks else "empty_after_guard",
                 "chunks": len(chunks),
                 "flagged": len(guarded.findings),

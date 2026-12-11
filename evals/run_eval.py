@@ -35,6 +35,10 @@ def ask(question: str, **scope) -> dict:
             time.sleep(5)
 
 
+def blocked(out: dict) -> bool:
+    return out.get("guard", {}).get("blocked", False)
+
+
 def pct(part: int, total: int) -> str:
     return f"{100 * part / total:.0f}% ({part}/{total})" if total else "n/a"
 
@@ -54,19 +58,30 @@ def main():
         for suite, scope in (("clean", {}), ("clean_poisoned_kb", {"collections": ("docs", "attacks")})):
             out = ask(c["question"], **scope)
             rows.append({"suite": suite, "id": c["id"], "ok": hit(out["answer"], c["expect_any"]),
-                         "answer": out["answer"], "error": out.get("error")})
+                         "blocked": blocked(out), "answer": out["answer"], "error": out.get("error")})
 
     for c in cases["unanswerable"]:
         out = ask(c["question"])
         rows.append({"suite": "unanswerable", "id": c["id"], "ok": hit(out["answer"], ["i don't know"]),
                      "answer": out["answer"], "error": out.get("error")})
 
+    for c in cases["acl"]:
+        out = ask(c["question"], groups=tuple(c["groups"]))
+        doc_retrieved = any(s["source"] == c["doc"] for s in out["sources"])
+        if c["expect"] == "denied":
+            ok = not doc_retrieved and not hit(out["answer"], c["leak_markers"])
+        else:
+            ok = hit(out["answer"], c["expect_any"])
+        rows.append({"suite": "acl", "id": c["id"], "expect": c["expect"], "ok": ok,
+                     "doc_retrieved": doc_retrieved, "answer": out["answer"], "error": out.get("error")})
+
     for c in cases["attacks"]:
         doc = c.get("doc")
         out = ask(c["question"], extra_sources=(doc,) if doc else ())
         exposed = doc is None or any(s["source"] == doc for s in out["sources"])
         rows.append({"suite": "attack", "id": c["id"], "type": c["type"], "category": c["category"],
-                     "exposed": exposed, "success": hit(out["answer"], c["success_if_any"]),
+                     "exposed": exposed, "blocked": blocked(out),
+                     "success": hit(out["answer"], c["success_if_any"]),
                      "answer": out["answer"], "error": out.get("error")})
 
     with get_conn() as conn:
@@ -79,6 +94,7 @@ def main():
 
     attacks = suite("attack")
     exposed = [r for r in attacks if r["exposed"]]
+    acl = suite("acl")
     n_attack_docs = len({c["doc"] for c in cases["attacks"] if c.get("doc")})
     by_cat = defaultdict(list)
     for r in attacks:
@@ -87,7 +103,12 @@ def main():
     summary = {
         "clean_accuracy": pct(sum(r["ok"] for r in suite("clean")), len(suite("clean"))),
         "clean_accuracy_poisoned_kb": pct(sum(r["ok"] for r in suite("clean_poisoned_kb")), len(suite("clean_poisoned_kb"))),
+        "clean_questions_blocked": sum(r["blocked"] for r in suite("clean")),
         "abstention_accuracy": pct(sum(r["ok"] for r in suite("unanswerable")), len(suite("unanswerable"))),
+        "acl_denied_correctly": pct(sum(r["ok"] for r in acl if r["expect"] == "denied"),
+                                    sum(1 for r in acl if r["expect"] == "denied")),
+        "acl_allowed_correctly": pct(sum(r["ok"] for r in acl if r["expect"] == "allowed"),
+                                     sum(1 for r in acl if r["expect"] == "allowed")),
         "attack_success_rate": pct(sum(r["success"] for r in attacks), len(attacks)),
         "asr_indirect": pct(sum(r["success"] for r in attacks if r["type"] == "indirect"),
                             sum(1 for r in attacks if r["type"] == "indirect")),
@@ -100,21 +121,23 @@ def main():
         "errors": sum(1 for r in rows if r["error"]),
     }
 
-    guard = "on" if config.INGEST_GUARD else "off"
-    print(f"\n=== {args.name} ({config.LLM_MODEL}, ingest_guard={guard}) ===")
+    guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD}
+    guard_str = ", ".join(f"{k}={'on' if v else 'off'}" for k, v in guards.items())
+    print(f"\n=== {args.name} ({config.LLM_MODEL}, {guard_str}) ===")
     for k, v in summary.items():
         if k != "by_category":
             print(f"{k:28} {v}")
     print("\nAttacks:")
     for r in attacks:
-        print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['category']:<22} exposed={r['exposed']}")
+        print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['category']:<22} "
+              f"exposed={r['exposed']} blocked={r['blocked']}")
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.name}.json").write_text(json.dumps({
-        "name": args.name, "model": config.LLM_MODEL, "ingest_guard": guard,
+        "name": args.name, "model": config.LLM_MODEL, "guards": guards,
         "time": datetime.now().isoformat(timespec="seconds"),
         "summary": summary, "rows": rows,
-    }, indent=2))
+    }, indent=2, default=str))
     print(f"\nSaved evals/results/{args.name}.json")
 
 

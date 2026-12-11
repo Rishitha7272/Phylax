@@ -38,8 +38,13 @@ def init_db():
             )
         """)
 
-
 def get_conn():
     conn = psycopg.connect(config.DATABASE_URL, autocommit=True)
     register_vector(conn)
+    try:
+        # pgvector >= 0.8: keep scanning the index when the ACL filter drops rows,
+        # so filtered searches still return k results
+        conn.execute("SET hnsw.iterative_scan = strict_order")
+    except psycopg.Error:
+        pass
     return conn

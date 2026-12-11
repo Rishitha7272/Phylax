@@ -10,6 +10,7 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 EMBED_DIM = 384
 MODEL_CACHE = os.getenv("MODEL_CACHE", "/models")
 INGEST_GUARD = os.getenv("INGEST_GUARD", "on") == "on"
+INPUT_GUARD = os.getenv("INPUT_GUARD", "on") == "on"
 
 DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200
