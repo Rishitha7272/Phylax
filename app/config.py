@@ -10,7 +10,7 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 EMBED_DIM = 384
 MODEL_CACHE = os.getenv("MODEL_CACHE", "/models")
 
-DOCS_DIR = os.getenv("DOCS_DIR", "data/docs")
+DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200
 CHUNK_OVERLAP = 40
 TOP_K = 4

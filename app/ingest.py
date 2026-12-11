@@ -27,17 +27,20 @@ def chunk_text(text: str) -> list[str]:
     return chunks
 
 
-def ingest_folder() -> list[dict]:
+def ingest_folder(collection: str = "docs") -> list[dict]:
+    folder = Path(config.DATA_DIR) / collection
     results = []
     with get_conn() as conn:
-        for path in sorted(Path(config.DOCS_DIR).glob("*")):
+        for path in sorted(folder.glob("*")):
             if path.suffix.lower() not in SUPPORTED:
                 continue
 
             text = read_file(path)
             doc_id = hashlib.sha256(text.encode()).hexdigest()[:16]
 
-            if conn.execute("SELECT 1 FROM chunks WHERE doc_id = %s LIMIT 1", (doc_id,)).fetchone():
+            if conn.execute(
+                "SELECT 1 FROM chunks WHERE doc_id = %s AND collection = %s LIMIT 1", (doc_id, collection)
+            ).fetchone():
                 results.append({"file": path.name, "status": "unchanged"})
                 continue
 
@@ -46,13 +49,13 @@ def ingest_folder() -> list[dict]:
                 results.append({"file": path.name, "status": "empty"})
                 continue
 
-            conn.execute("DELETE FROM chunks WHERE source = %s", (path.name,))  # file was edited
+            conn.execute("DELETE FROM chunks WHERE source = %s AND collection = %s", (path.name, collection))
             vectors = embed_passages(chunks)
             with conn.cursor() as cur:
                 cur.executemany(
-                    "INSERT INTO chunks (doc_id, source, chunk_index, content, embedding) "
-                    "VALUES (%s, %s, %s, %s, %s)",
-                    [(doc_id, path.name, i, c, v) for i, (c, v) in enumerate(zip(chunks, vectors))],
+                    "INSERT INTO chunks (doc_id, source, chunk_index, content, collection, embedding) "
+                    "VALUES (%s, %s, %s, %s, %s, %s)",
+                    [(doc_id, path.name, i, c, collection, v) for i, (c, v) in enumerate(zip(chunks, vectors))],
                 )
             results.append({"file": path.name, "status": "ingested", "chunks": len(chunks)})
     return results

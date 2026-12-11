@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
@@ -6,8 +7,7 @@ from pydantic import BaseModel, Field
 from app import config
 from app.db import init_db
 from app.ingest import ingest_folder
-from app.llm import answer
-from app.retrieve import retrieve
+from app.pipeline import run
 
 
 @asynccontextmanager
@@ -30,19 +30,10 @@ def health():
 
 
 @app.post("/ingest")
-def ingest():
-    return {"results": ingest_folder()}
+def ingest(collection: Literal["docs", "attacks"] = "docs"):
+    return {"collection": collection, "results": ingest_folder(collection)}
 
 
 @app.post("/ask")
 def ask(req: AskRequest):
-    chunks = retrieve(req.question, req.top_k)
-    if not chunks:
-        return {"answer": "I don't know.", "sources": []}
-    return {
-        "answer": answer(req.question, chunks),
-        "sources": [
-            {"n": i, "source": c["source"], "chunk_index": c["chunk_index"], "score": c["score"]}
-            for i, c in enumerate(chunks, 1)
-        ],
-    }
+    return run(req.question, req.top_k)

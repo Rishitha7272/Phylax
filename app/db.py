@@ -14,12 +14,14 @@ def init_db():
                 source TEXT NOT NULL,
                 chunk_index INT NOT NULL,
                 content TEXT NOT NULL,
+                collection TEXT NOT NULL DEFAULT 'docs',
                 owner TEXT NOT NULL DEFAULT 'public',   -- used in step 4 (ACL)
                 trust REAL NOT NULL DEFAULT 1.0,        -- used in step 5 (trust score)
                 embedding vector({config.EMBED_DIM}) NOT NULL,
                 UNIQUE (doc_id, chunk_index)
             )
         """)
+        conn.execute("ALTER TABLE chunks ADD COLUMN IF NOT EXISTS collection TEXT NOT NULL DEFAULT 'docs'")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS chunks_embedding_idx "
             "ON chunks USING hnsw (embedding vector_cosine_ops)"
