@@ -6,3 +6,6 @@ fastembed
 openai
 pypdf
 pytest
+transformers
+sentencepiece
+protobuf

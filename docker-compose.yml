@@ -21,6 +21,7 @@ services:
     environment:
       DATABASE_URL: postgresql://rag:rag@db:5432/rag
       MODEL_CACHE: /models
+      HF_HOME: /models/hf
     ports:
       - "8000:8000"
     volumes:

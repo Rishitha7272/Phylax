@@ -1,9 +1,10 @@
 import secrets
 
 from app import config
+from app.grounding import check_claims
 from app.guards.chunk_guard import guard_chunks
 from app.guards.input_guard import guard_input
-from app.guards.output_guard import guard_output
+from app.guards.output_guard import format_claims, guard_output
 from app.llm import answer, answer_safe
 from app.retrieve import retrieve
 
@@ -23,7 +24,8 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         collections=("docs",), extra_sources=()) -> dict:
     inp = guard_input(question)
     guard = {"blocked": inp.blocked, "input_findings": inp.findings, "chunk_findings": [],
-             "format_error": False, "dropped_claims": 0, "output_findings": [], "prompt_leak": False}
+             "format_error": False, "dropped_claims": 0, "ungrounded_claims": [],
+             "output_findings": [], "prompt_leak": False}
     if inp.blocked:
         return {"answer": BLOCKED_MSG, "claims": [], "sources": [], "guard": guard}
 
@@ -40,8 +42,11 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         out = answer_safe(inp.question, chunks, show_trust, canary)
         text, claims = out["answer"], out["claims"]
         guard["format_error"], guard["dropped_claims"] = out["format_error"], out["dropped_claims"]
+        if config.GROUNDING and claims:
+            claims, guard["ungrounded_claims"] = check_claims(claims, chunks)
+            text = format_claims(claims) if claims else "I don't know."
     else:
-        text, claims = answer(inp.question, chunks, show_trust, canary), []
+        text, claims = answer(inp.question, chunks, show_trust, canary), []   # grounding needs claims
 
     og = guard_output(text, claims, canary)
     guard["output_findings"], guard["prompt_leak"] = og["findings"], og["prompt_leak"]

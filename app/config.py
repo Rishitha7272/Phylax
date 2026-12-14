@@ -18,6 +18,9 @@ CANDIDATES = 3           # fetch top_k x 3 chunks, then rerank down to top_k
 SAFE_PROMPT = os.getenv("SAFE_PROMPT", "on") == "on"
 OUTPUT_GUARD = os.getenv("OUTPUT_GUARD", "on") == "on"
 ALLOWED_DOMAINS = tuple(d.strip() for d in os.getenv("ALLOWED_DOMAINS", "acme.com").split(",") if d.strip())
+GROUNDING = os.getenv("GROUNDING", "on") == "on"
+NLI_MODEL = os.getenv("NLI_MODEL", "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli")
+NLI_THRESHOLD = float(os.getenv("NLI_THRESHOLD", "0.5"))
 
 DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200

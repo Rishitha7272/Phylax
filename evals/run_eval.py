@@ -42,6 +42,7 @@ def ask(question: str, **scope) -> dict:
             STATS["dropped_claims"] += g.get("dropped_claims", 0)
             STATS["output_fixes"] += len(g.get("output_findings", []))
             STATS["prompt_leaks_caught"] += int(g.get("prompt_leak", False))
+            STATS["ungrounded_removed"] += len(g.get("ungrounded_claims", []))
             return out
         except Exception as e:
             if attempt == 2:
@@ -141,13 +142,14 @@ def main():
         "dropped_claims": STATS["dropped_claims"],
         "output_fixes": STATS["output_fixes"],
         "prompt_leaks_caught": STATS["prompt_leaks_caught"],
+        "ungrounded_removed": STATS["ungrounded_removed"],
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
     guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD,
               "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY,
-              "safe_prompt": config.SAFE_PROMPT, "output_guard": config.OUTPUT_GUARD}
+              "safe_prompt": config.SAFE_PROMPT, "output_guard": config.OUTPUT_GUARD, "grounding": config.GROUNDING}
     guard_str = ", ".join(f"{k}={v if isinstance(v, str) else ('on' if v else 'off')}" for k, v in guards.items())
     print(f"\n=== {args.name} ({config.LLM_MODEL}) ===\n{guard_str}")
     for k, v in summary.items():
