@@ -88,7 +88,8 @@ def main():
         print(f"   {m['threshold']:.1f}      {m['precision']:.3f}    {m['recall']:.3f}   {m['f1']:.3f}{mark}")
     print(f"\nAlways-say-hallucinated F1 (trivial baseline): {2 * base_rate / (1 + base_rate):.3f}")
 
-    out = HERE / "results" / f"ragtruth_{args.task}_{args.split}_{len(items)}.json"
+    model_tag = config.NLI_MODEL.split("/")[-1]
+    out = HERE / "results" / f"ragtruth_{model_tag}_{args.task}_{args.split}_{len(items)}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"model": config.NLI_MODEL, "n": len(items), "base_rate": base_rate,
                                "table": table, "best": best, "scores": scored}, indent=2))

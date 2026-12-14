@@ -11,8 +11,9 @@ def _load():
     tok = AutoTokenizer.from_pretrained(config.NLI_MODEL)
     model = AutoModelForSequenceClassification.from_pretrained(config.NLI_MODEL).eval()
     labels = {name.lower(): idx for idx, name in model.config.id2label.items()}
-    return tok, model, labels["entailment"]
-
+    # NLI models have an "entailment" label; MiniCheck is binary (1 = supported)
+    support_idx = labels.get("entailment", labels.get("supported", 1))
+    return tok, model, support_idx
 
 def windows(text: str, size: int = 250, overlap: int = 50) -> list[str]:
     """Split long sources so each NLI input fits in 512 tokens."""
