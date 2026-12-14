@@ -21,6 +21,8 @@ ALLOWED_DOMAINS = tuple(d.strip() for d in os.getenv("ALLOWED_DOMAINS", "acme.co
 GROUNDING = os.getenv("GROUNDING", "on") == "on"
 NLI_MODEL = os.getenv("NLI_MODEL", "lytang/MiniCheck-RoBERTa-Large")
 NLI_THRESHOLD = float(os.getenv("NLI_THRESHOLD", "0.1"))
+GROUNDING_CASCADE = os.getenv("GROUNDING_CASCADE", "on") == "on"
+LEXICAL_MIN_RECALL = 0.9
 
 DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200

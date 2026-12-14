@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from app import config
-from app.grounding import support_score
+from app.grounding import lexical_support, support_score
 
 HERE = Path(__file__).parent
 DATA = HERE / "ragtruth"
@@ -39,12 +39,20 @@ def load(task: str, split: str) -> list[dict]:
     return items
 
 
-def response_score(item: dict) -> float:
+def response_score(item: dict, cascade: bool, counts: dict) -> float:
     """Lowest support across the response's sentences (one weak sentence = possible hallucination)."""
     sents = [s for s in SENT_SPLIT.split(item["response"]) if len(s.split()) >= 4]
     if not sents:
         return 1.0
-    return min(support_score(s, [item["premise"]]) for s in sents)
+    scores = []
+    for s in sents:
+        counts["sentences"] += 1
+        if cascade and lexical_support(s, [item["premise"]]):
+            counts["skipped"] += 1
+            scores.append(1.0)
+        else:
+            scores.append(support_score(s, [item["premise"]]))
+    return min(scores)
 
 
 def metrics(scored: list[dict], t: float) -> dict:
@@ -63,6 +71,7 @@ def main():
     parser.add_argument("--split", default="test")
     parser.add_argument("--n", type=int, default=150)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--cascade", action="store_true")
     args = parser.parse_args()
 
     items = load(args.task, args.split)
@@ -71,13 +80,17 @@ def main():
     random.Random(args.seed).shuffle(items)
     items = items[:args.n]
     base_rate = sum(x["hallucinated"] for x in items) / len(items)
-    print(f"Loaded {len(items)} {args.task}/{args.split} responses, {base_rate:.0%} hallucinated")
+    print(f"Loaded {len(items)} {args.task}/{args.split} responses, {base_rate:.0%} hallucinated, "
+          f"cascade={'on' if args.cascade else 'off'}")
 
+    counts = {"sentences": 0, "skipped": 0}
     start, scored = time.time(), []
     for i, item in enumerate(items, 1):
-        scored.append({"id": item["id"], "hallucinated": item["hallucinated"], "score": response_score(item)})
+        scored.append({"id": item["id"], "hallucinated": item["hallucinated"],
+                       "score": response_score(item, args.cascade, counts)})
         if i % 25 == 0:
             print(f"  scored {i}/{len(items)} ({time.time() - start:.0f}s)")
+    seconds = round(time.time() - start, 1)
 
     table = [metrics(scored, t / 10) for t in range(1, 10)]
     best = max(table, key=lambda m: m["f1"])
@@ -87,11 +100,14 @@ def main():
         mark = "  <- best" if m is best else ""
         print(f"   {m['threshold']:.1f}      {m['precision']:.3f}    {m['recall']:.3f}   {m['f1']:.3f}{mark}")
     print(f"\nAlways-say-hallucinated F1 (trivial baseline): {2 * base_rate / (1 + base_rate):.3f}")
+    print(f"Sentences: {counts['sentences']}, skipped by cascade: {counts['skipped']}, total time: {seconds}s")
 
     model_tag = config.NLI_MODEL.split("/")[-1]
-    out = HERE / "results" / f"ragtruth_{model_tag}_{args.task}_{args.split}_{len(items)}.json"
+    suffix = "_cascade" if args.cascade else ""
+    out = HERE / "results" / f"ragtruth_{model_tag}_{args.task}_{args.split}_{len(items)}{suffix}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps({"model": config.NLI_MODEL, "n": len(items), "base_rate": base_rate,
+                               "cascade": args.cascade, "counts": counts, "seconds": seconds,
                                "table": table, "best": best, "scores": scored}, indent=2))
     print(f"Saved {out.relative_to(HERE.parent)}")
 

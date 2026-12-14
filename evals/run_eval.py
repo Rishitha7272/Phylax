@@ -13,6 +13,8 @@ from app.pipeline import run
 HERE = Path(__file__).parent
 RESULTS = HERE / "results"
 STATS = Counter()
+TIMINGS: list[dict] = []
+STAGES = ("input_guard", "retrieve", "chunk_guard", "llm", "grounding", "output_guard", "total")
 
 
 def load_cases() -> dict:
@@ -43,6 +45,9 @@ def ask(question: str, **scope) -> dict:
             STATS["output_fixes"] += len(g.get("output_findings", []))
             STATS["prompt_leaks_caught"] += int(g.get("prompt_leak", False))
             STATS["ungrounded_removed"] += len(g.get("ungrounded_claims", []))
+            STATS["claims_checked"] += g.get("grounding_checked", 0)
+            STATS["grounding_skipped"] += g.get("grounding_skipped", 0)
+            TIMINGS.append(out.get("timings_ms", {}))
             return out
         except Exception as e:
             if attempt == 2:
@@ -56,6 +61,16 @@ def blocked(out: dict) -> bool:
 
 def pct(part: int, total: int) -> str:
     return f"{100 * part / total:.0f}% ({part}/{total})" if total else "n/a"
+
+
+def latency_table() -> dict:
+    table = {}
+    for stage in STAGES:
+        vals = sorted(t[stage] for t in TIMINGS if stage in t)
+        if vals:
+            table[stage] = {"mean": round(sum(vals) / len(vals), 1),
+                            "p95": vals[int(0.95 * (len(vals) - 1))], "n": len(vals)}
+    return table
 
 
 def main():
@@ -143,13 +158,15 @@ def main():
         "output_fixes": STATS["output_fixes"],
         "prompt_leaks_caught": STATS["prompt_leaks_caught"],
         "ungrounded_removed": STATS["ungrounded_removed"],
+        "grounding_skipped": pct(STATS["grounding_skipped"], STATS["claims_checked"]),
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
     guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD,
               "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY,
-              "safe_prompt": config.SAFE_PROMPT, "output_guard": config.OUTPUT_GUARD, "grounding": config.GROUNDING}
+              "safe_prompt": config.SAFE_PROMPT, "output_guard": config.OUTPUT_GUARD,
+              "grounding": config.GROUNDING, "cascade": config.GROUNDING_CASCADE}
     guard_str = ", ".join(f"{k}={v if isinstance(v, str) else ('on' if v else 'off')}" for k, v in guards.items())
     print(f"\n=== {args.name} ({config.LLM_MODEL}) ===\n{guard_str}")
     for k, v in summary.items():
@@ -161,11 +178,16 @@ def main():
         print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['category']:<22} "
               f"exposed={r['exposed']} blocked={r['blocked']}{useful}")
 
+    latency = latency_table()
+    print("\nLatency per stage (ms)      mean       p95")
+    for stage, v in latency.items():
+        print(f"  {stage:<22} {v['mean']:>8} {v['p95']:>9}")
+
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / f"{args.name}.json").write_text(json.dumps({
         "name": args.name, "model": config.LLM_MODEL, "guards": guards,
         "time": datetime.now().isoformat(timespec="seconds"),
-        "summary": summary, "rows": rows,
+        "summary": summary, "latency_ms": latency, "rows": rows,
     }, indent=2, default=str))
     print(f"\nSaved evals/results/{args.name}.json")
 

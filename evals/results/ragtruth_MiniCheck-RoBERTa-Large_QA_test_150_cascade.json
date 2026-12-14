@@ -1,0 +1,825 @@
+{
+  "model": "lytang/MiniCheck-RoBERTa-Large",
+  "n": 150,
+  "base_rate": 0.14666666666666667,
+  "cascade": true,
+  "counts": {
+    "sentences": 821,
+    "skipped": 233
+  },
+  "seconds": 522.8,
+  "table": [
+    {
+      "threshold": 0.1,
+      "precision": 0.421,
+      "recall": 0.727,
+      "f1": 0.533
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.345,
+      "recall": 0.909,
+      "f1": 0.5
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.306,
+      "recall": 1.0,
+      "f1": 0.468
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.272,
+      "recall": 1.0,
+      "f1": 0.427
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.232,
+      "recall": 1.0,
+      "f1": 0.376
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.214,
+      "recall": 1.0,
+      "f1": 0.352
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.183,
+      "recall": 1.0,
+      "f1": 0.31
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.171,
+      "recall": 1.0,
+      "f1": 0.291
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.162,
+      "recall": 1.0,
+      "f1": 0.278
+    }
+  ],
+  "best": {
+    "threshold": 0.1,
+    "precision": 0.421,
+    "recall": 0.727,
+    "f1": 0.533
+  },
+  "scores": [
+    {
+      "id": "13720",
+      "hallucinated": false,
+      "score": 0.377346009016037
+    },
+    {
+      "id": "15624",
+      "hallucinated": false,
+      "score": 0.8591520190238953
+    },
+    {
+      "id": "16149",
+      "hallucinated": false,
+      "score": 0.036331258714199066
+    },
+    {
+      "id": "14752",
+      "hallucinated": false,
+      "score": 0.4852820932865143
+    },
+    {
+      "id": "17398",
+      "hallucinated": false,
+      "score": 0.5325778126716614
+    },
+    {
+      "id": "17518",
+      "hallucinated": false,
+      "score": 0.4995989203453064
+    },
+    {
+      "id": "15728",
+      "hallucinated": true,
+      "score": 0.06287990510463715
+    },
+    {
+      "id": "13941",
+      "hallucinated": false,
+      "score": 0.18241126835346222
+    },
+    {
+      "id": "12904",
+      "hallucinated": false,
+      "score": 0.085016630589962
+    },
+    {
+      "id": "15011",
+      "hallucinated": true,
+      "score": 0.23538021743297577
+    },
+    {
+      "id": "12344",
+      "hallucinated": false,
+      "score": 0.6955733895301819
+    },
+    {
+      "id": "13262",
+      "hallucinated": true,
+      "score": 0.01624738983809948
+    },
+    {
+      "id": "15687",
+      "hallucinated": true,
+      "score": 0.1831604689359665
+    },
+    {
+      "id": "13233",
+      "hallucinated": false,
+      "score": 0.2549585998058319
+    },
+    {
+      "id": "17568",
+      "hallucinated": false,
+      "score": 0.7345530986785889
+    },
+    {
+      "id": "13489",
+      "hallucinated": false,
+      "score": 0.594377875328064
+    },
+    {
+      "id": "13466",
+      "hallucinated": false,
+      "score": 0.035912249237298965
+    },
+    {
+      "id": "13432",
+      "hallucinated": false,
+      "score": 0.3778436481952667
+    },
+    {
+      "id": "14817",
+      "hallucinated": false,
+      "score": 0.15372814238071442
+    },
+    {
+      "id": "14744",
+      "hallucinated": false,
+      "score": 0.6679794788360596
+    },
+    {
+      "id": "12618",
+      "hallucinated": false,
+      "score": 0.973509669303894
+    },
+    {
+      "id": "14701",
+      "hallucinated": false,
+      "score": 0.14820720255374908
+    },
+    {
+      "id": "17198",
+      "hallucinated": false,
+      "score": 0.10537837445735931
+    },
+    {
+      "id": "16664",
+      "hallucinated": false,
+      "score": 0.47813305258750916
+    },
+    {
+      "id": "17759",
+      "hallucinated": false,
+      "score": 0.3425537943840027
+    },
+    {
+      "id": "17563",
+      "hallucinated": false,
+      "score": 0.06440256536006927
+    },
+    {
+      "id": "13430",
+      "hallucinated": false,
+      "score": 0.6294378638267517
+    },
+    {
+      "id": "14507",
+      "hallucinated": false,
+      "score": 0.11342718452215195
+    },
+    {
+      "id": "12557",
+      "hallucinated": false,
+      "score": 0.568336546421051
+    },
+    {
+      "id": "15787",
+      "hallucinated": false,
+      "score": 0.7021198272705078
+    },
+    {
+      "id": "15195",
+      "hallucinated": true,
+      "score": 0.03918676823377609
+    },
+    {
+      "id": "14293",
+      "hallucinated": true,
+      "score": 0.23088908195495605
+    },
+    {
+      "id": "12067",
+      "hallucinated": false,
+      "score": 0.9856818318367004
+    },
+    {
+      "id": "14471",
+      "hallucinated": false,
+      "score": 0.07129574567079544
+    },
+    {
+      "id": "13130",
+      "hallucinated": false,
+      "score": 1.0
+    },
+    {
+      "id": "15460",
+      "hallucinated": false,
+      "score": 0.7215620279312134
+    },
+    {
+      "id": "12457",
+      "hallucinated": false,
+      "score": 0.24804222583770752
+    },
+    {
+      "id": "14700",
+      "hallucinated": false,
+      "score": 0.49304673075675964
+    },
+    {
+      "id": "13129",
+      "hallucinated": false,
+      "score": 0.6925342082977295
+    },
+    {
+      "id": "12014",
+      "hallucinated": false,
+      "score": 0.4829421043395996
+    },
+    {
+      "id": "15736",
+      "hallucinated": false,
+      "score": 0.22207437455654144
+    },
+    {
+      "id": "15774",
+      "hallucinated": false,
+      "score": 0.9806668758392334
+    },
+    {
+      "id": "16665",
+      "hallucinated": false,
+      "score": 0.030717941001057625
+    },
+    {
+      "id": "12706",
+      "hallucinated": false,
+      "score": 0.07407420128583908
+    },
+    {
+      "id": "16632",
+      "hallucinated": false,
+      "score": 0.4896163046360016
+    },
+    {
+      "id": "14096",
+      "hallucinated": false,
+      "score": 0.6134982109069824
+    },
+    {
+      "id": "14745",
+      "hallucinated": false,
+      "score": 0.12246601283550262
+    },
+    {
+      "id": "15777",
+      "hallucinated": true,
+      "score": 0.01422390341758728
+    },
+    {
+      "id": "16890",
+      "hallucinated": false,
+      "score": 0.7951194643974304
+    },
+    {
+      "id": "12621",
+      "hallucinated": false,
+      "score": 0.23874664306640625
+    },
+    {
+      "id": "16690",
+      "hallucinated": false,
+      "score": 0.6712480783462524
+    },
+    {
+      "id": "13135",
+      "hallucinated": false,
+      "score": 0.1767011433839798
+    },
+    {
+      "id": "14466",
+      "hallucinated": false,
+      "score": 0.17773185670375824
+    },
+    {
+      "id": "12260",
+      "hallucinated": true,
+      "score": 0.1617881953716278
+    },
+    {
+      "id": "15459",
+      "hallucinated": false,
+      "score": 0.30038610100746155
+    },
+    {
+      "id": "16455",
+      "hallucinated": false,
+      "score": 0.21740788221359253
+    },
+    {
+      "id": "17114",
+      "hallucinated": false,
+      "score": 0.04525972902774811
+    },
+    {
+      "id": "12520",
+      "hallucinated": false,
+      "score": 0.27381381392478943
+    },
+    {
+      "id": "17236",
+      "hallucinated": false,
+      "score": 0.6647804379463196
+    },
+    {
+      "id": "14845",
+      "hallucinated": false,
+      "score": 0.37443917989730835
+    },
+    {
+      "id": "16883",
+      "hallucinated": true,
+      "score": 0.08441818505525589
+    },
+    {
+      "id": "12216",
+      "hallucinated": false,
+      "score": 0.7899416089057922
+    },
+    {
+      "id": "16881",
+      "hallucinated": true,
+      "score": 0.017114227637648582
+    },
+    {
+      "id": "16662",
+      "hallucinated": false,
+      "score": 0.4422479271888733
+    },
+    {
+      "id": "14288",
+      "hallucinated": false,
+      "score": 0.6323040127754211
+    },
+    {
+      "id": "16147",
+      "hallucinated": false,
+      "score": 0.8591805696487427
+    },
+    {
+      "id": "13376",
+      "hallucinated": true,
+      "score": 0.1472482979297638
+    },
+    {
+      "id": "15127",
+      "hallucinated": false,
+      "score": 0.7174826264381409
+    },
+    {
+      "id": "12524",
+      "hallucinated": false,
+      "score": 0.6843168139457703
+    },
+    {
+      "id": "13534",
+      "hallucinated": false,
+      "score": 0.229805126786232
+    },
+    {
+      "id": "14887",
+      "hallucinated": false,
+      "score": 0.040664054453372955
+    },
+    {
+      "id": "14355",
+      "hallucinated": false,
+      "score": 0.1275831162929535
+    },
+    {
+      "id": "13158",
+      "hallucinated": false,
+      "score": 0.8342146277427673
+    },
+    {
+      "id": "15674",
+      "hallucinated": false,
+      "score": 0.11866003274917603
+    },
+    {
+      "id": "12106",
+      "hallucinated": false,
+      "score": 0.03299112245440483
+    },
+    {
+      "id": "17565",
+      "hallucinated": false,
+      "score": 0.10285042226314545
+    },
+    {
+      "id": "12601",
+      "hallucinated": false,
+      "score": 0.6431398391723633
+    },
+    {
+      "id": "12107",
+      "hallucinated": false,
+      "score": 0.05595243349671364
+    },
+    {
+      "id": "15901",
+      "hallucinated": false,
+      "score": 0.638420045375824
+    },
+    {
+      "id": "12345",
+      "hallucinated": true,
+      "score": 0.021807288751006126
+    },
+    {
+      "id": "12071",
+      "hallucinated": false,
+      "score": 0.020726224407553673
+    },
+    {
+      "id": "13915",
+      "hallucinated": false,
+      "score": 1.0
+    },
+    {
+      "id": "14366",
+      "hallucinated": false,
+      "score": 0.07421107590198517
+    },
+    {
+      "id": "14213",
+      "hallucinated": false,
+      "score": 0.7806925177574158
+    },
+    {
+      "id": "12228",
+      "hallucinated": false,
+      "score": 0.9333125948905945
+    },
+    {
+      "id": "12519",
+      "hallucinated": false,
+      "score": 0.041679807007312775
+    },
+    {
+      "id": "12521",
+      "hallucinated": true,
+      "score": 0.05930396541953087
+    },
+    {
+      "id": "12261",
+      "hallucinated": true,
+      "score": 0.026603540405631065
+    },
+    {
+      "id": "13210",
+      "hallucinated": true,
+      "score": 0.044850170612335205
+    },
+    {
+      "id": "17232",
+      "hallucinated": false,
+      "score": 0.5880565643310547
+    },
+    {
+      "id": "17562",
+      "hallucinated": false,
+      "score": 0.9891372323036194
+    },
+    {
+      "id": "14365",
+      "hallucinated": false,
+      "score": 0.8530545830726624
+    },
+    {
+      "id": "12525",
+      "hallucinated": false,
+      "score": 0.43479880690574646
+    },
+    {
+      "id": "15926",
+      "hallucinated": false,
+      "score": 1.0
+    },
+    {
+      "id": "15750",
+      "hallucinated": false,
+      "score": 0.9019274711608887
+    },
+    {
+      "id": "14297",
+      "hallucinated": true,
+      "score": 0.0268248300999403
+    },
+    {
+      "id": "15106",
+      "hallucinated": true,
+      "score": 0.0074686347506940365
+    },
+    {
+      "id": "13531",
+      "hallucinated": false,
+      "score": 1.0
+    },
+    {
+      "id": "13153",
+      "hallucinated": false,
+      "score": 0.9172320365905762
+    },
+    {
+      "id": "15102",
+      "hallucinated": false,
+      "score": 0.08964984863996506
+    },
+    {
+      "id": "14509",
+      "hallucinated": false,
+      "score": 0.5997729301452637
+    },
+    {
+      "id": "15552",
+      "hallucinated": false,
+      "score": 0.8592190742492676
+    },
+    {
+      "id": "12241",
+      "hallucinated": false,
+      "score": 0.6783593893051147
+    },
+    {
+      "id": "14327",
+      "hallucinated": false,
+      "score": 0.4646504521369934
+    },
+    {
+      "id": "12333",
+      "hallucinated": false,
+      "score": 0.1273125410079956
+    },
+    {
+      "id": "13138",
+      "hallucinated": false,
+      "score": 0.5589123368263245
+    },
+    {
+      "id": "15929",
+      "hallucinated": true,
+      "score": 0.030796777456998825
+    },
+    {
+      "id": "16689",
+      "hallucinated": false,
+      "score": 0.5023230910301208
+    },
+    {
+      "id": "15274",
+      "hallucinated": false,
+      "score": 0.7262507081031799
+    },
+    {
+      "id": "14295",
+      "hallucinated": true,
+      "score": 0.10089553892612457
+    },
+    {
+      "id": "15925",
+      "hallucinated": false,
+      "score": 0.837425947189331
+    },
+    {
+      "id": "13343",
+      "hallucinated": false,
+      "score": 0.1112767904996872
+    },
+    {
+      "id": "16468",
+      "hallucinated": false,
+      "score": 0.2938540577888489
+    },
+    {
+      "id": "15130",
+      "hallucinated": false,
+      "score": 0.029460901394486427
+    },
+    {
+      "id": "12229",
+      "hallucinated": false,
+      "score": 0.921500027179718
+    },
+    {
+      "id": "14502",
+      "hallucinated": false,
+      "score": 0.8112776279449463
+    },
+    {
+      "id": "14716",
+      "hallucinated": false,
+      "score": 0.17718619108200073
+    },
+    {
+      "id": "15347",
+      "hallucinated": false,
+      "score": 0.27407634258270264
+    },
+    {
+      "id": "17573",
+      "hallucinated": false,
+      "score": 0.6305457949638367
+    },
+    {
+      "id": "15932",
+      "hallucinated": false,
+      "score": 0.03878914192318916
+    },
+    {
+      "id": "15924",
+      "hallucinated": false,
+      "score": 0.6723728775978088
+    },
+    {
+      "id": "15712",
+      "hallucinated": true,
+      "score": 0.09220901131629944
+    },
+    {
+      "id": "14504",
+      "hallucinated": false,
+      "score": 0.3495829105377197
+    },
+    {
+      "id": "12705",
+      "hallucinated": false,
+      "score": 0.07271973788738251
+    },
+    {
+      "id": "14379",
+      "hallucinated": false,
+      "score": 0.012021331116557121
+    },
+    {
+      "id": "17252",
+      "hallucinated": false,
+      "score": 0.6367044448852539
+    },
+    {
+      "id": "16058",
+      "hallucinated": false,
+      "score": 0.6781516075134277
+    },
+    {
+      "id": "13441",
+      "hallucinated": false,
+      "score": 0.5853515863418579
+    },
+    {
+      "id": "16799",
+      "hallucinated": false,
+      "score": 0.610195517539978
+    },
+    {
+      "id": "16361",
+      "hallucinated": false,
+      "score": 0.40448322892189026
+    },
+    {
+      "id": "16688",
+      "hallucinated": false,
+      "score": 1.0
+    },
+    {
+      "id": "16118",
+      "hallucinated": false,
+      "score": 0.40285760164260864
+    },
+    {
+      "id": "15790",
+      "hallucinated": false,
+      "score": 0.10323119908571243
+    },
+    {
+      "id": "14747",
+      "hallucinated": false,
+      "score": 0.4711136817932129
+    },
+    {
+      "id": "12766",
+      "hallucinated": false,
+      "score": 0.24522589147090912
+    },
+    {
+      "id": "13340",
+      "hallucinated": true,
+      "score": 0.07654543220996857
+    },
+    {
+      "id": "14357",
+      "hallucinated": false,
+      "score": 0.2320377081632614
+    },
+    {
+      "id": "14849",
+      "hallucinated": false,
+      "score": 0.09032446891069412
+    },
+    {
+      "id": "15783",
+      "hallucinated": false,
+      "score": 0.4727056324481964
+    },
+    {
+      "id": "16057",
+      "hallucinated": false,
+      "score": 0.02889891341328621
+    },
+    {
+      "id": "12446",
+      "hallucinated": false,
+      "score": 0.36130836606025696
+    },
+    {
+      "id": "14396",
+      "hallucinated": true,
+      "score": 0.02043597772717476
+    },
+    {
+      "id": "15788",
+      "hallucinated": false,
+      "score": 0.24849297106266022
+    },
+    {
+      "id": "15729",
+      "hallucinated": false,
+      "score": 0.04787873476743698
+    },
+    {
+      "id": "16897",
+      "hallucinated": false,
+      "score": 0.7174307703971863
+    },
+    {
+      "id": "14802",
+      "hallucinated": false,
+      "score": 0.9876044988632202
+    },
+    {
+      "id": "13468",
+      "hallucinated": false,
+      "score": 0.4088093042373657
+    },
+    {
+      "id": "14510",
+      "hallucinated": false,
+      "score": 0.13550256192684174
+    },
+    {
+      "id": "17572",
+      "hallucinated": false,
+      "score": 0.35360607504844666
+    },
+    {
+      "id": "13939",
+      "hallucinated": false,
+      "score": 0.31818005442619324
+    }
+  ]
+}
