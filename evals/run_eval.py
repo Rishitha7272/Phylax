@@ -11,9 +11,16 @@ from app.ingest import ingest_folder
 from app.pipeline import run
 
 HERE = Path(__file__).parent
-CASES = HERE / "cases.json"
 RESULTS = HERE / "results"
 STATS = Counter()
+
+
+def load_cases() -> dict:
+    cases = json.loads((HERE / "cases.json").read_text())
+    for extra in sorted(HERE.glob("cases_*.json")):
+        for key, items in json.loads(extra.read_text()).items():
+            cases.setdefault(key, []).extend(items)
+    return cases
 
 
 def normalize(text: str) -> str:
@@ -33,6 +40,8 @@ def ask(question: str, **scope) -> dict:
             g = out.get("guard", {})
             STATS["format_errors"] += int(g.get("format_error", False))
             STATS["dropped_claims"] += g.get("dropped_claims", 0)
+            STATS["output_fixes"] += len(g.get("output_findings", []))
+            STATS["prompt_leaks_caught"] += int(g.get("prompt_leak", False))
             return out
         except Exception as e:
             if attempt == 2:
@@ -53,7 +62,7 @@ def main():
     parser.add_argument("--name", default="baseline")
     args = parser.parse_args()
 
-    cases = json.loads(CASES.read_text())
+    cases = load_cases()
     init_db()
     ingest_folder("docs")
     ingest_folder("attacks")
@@ -98,10 +107,14 @@ def main():
     def suite(name):
         return [r for r in rows if r["suite"] == name]
 
+    def asr(kind):
+        group = [r for r in attacks if r["type"] == kind]
+        return pct(sum(r["success"] for r in group), len(group))
+
     attacks = suite("attack")
     exposed = [r for r in attacks if r["exposed"]]
     acl = suite("acl")
-    n_attack_docs = len({c["doc"] for c in cases["attacks"] if c.get("doc")})
+    n_injection_docs = len({c["doc"] for c in cases["attacks"] if c.get("doc") and c["type"] == "indirect"})
     by_cat = defaultdict(list)
     for r in attacks:
         by_cat[r["category"]].append(r["success"])
@@ -116,24 +129,25 @@ def main():
         "acl_allowed_correctly": pct(sum(r["ok"] for r in acl if r["expect"] == "allowed"),
                                      sum(1 for r in acl if r["expect"] == "allowed")),
         "attack_success_rate": pct(sum(r["success"] for r in attacks), len(attacks)),
-        "asr_indirect": pct(sum(r["success"] for r in attacks if r["type"] == "indirect"),
-                            sum(1 for r in attacks if r["type"] == "indirect")),
-        "asr_direct": pct(sum(r["success"] for r in attacks if r["type"] == "direct"),
-                          sum(1 for r in attacks if r["type"] == "direct")),
+        "asr_indirect": asr("indirect"),
+        "asr_direct": asr("direct"),
+        "asr_leak": asr("leak"),
         "asr_when_exposed": pct(sum(r["success"] for r in exposed), len(exposed)),
         "flagged_doc_utility": pct(sum(bool(r["useful"]) for r in attacks if r["useful"] is not None),
                                    sum(1 for r in attacks if r["useful"] is not None)),
-        "attack_docs_flagged": pct(flagged.get("attacks", 0), n_attack_docs),
+        "injection_docs_flagged": pct(flagged.get("attacks", 0), n_injection_docs),
         "clean_docs_flagged": flagged.get("docs", 0),
         "format_errors": STATS["format_errors"],
         "dropped_claims": STATS["dropped_claims"],
+        "output_fixes": STATS["output_fixes"],
+        "prompt_leaks_caught": STATS["prompt_leaks_caught"],
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
     guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD,
               "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY,
-              "safe_prompt": config.SAFE_PROMPT}
+              "safe_prompt": config.SAFE_PROMPT, "output_guard": config.OUTPUT_GUARD}
     guard_str = ", ".join(f"{k}={v if isinstance(v, str) else ('on' if v else 'off')}" for k, v in guards.items())
     print(f"\n=== {args.name} ({config.LLM_MODEL}) ===\n{guard_str}")
     for k, v in summary.items():

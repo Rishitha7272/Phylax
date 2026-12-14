@@ -1,6 +1,9 @@
+import secrets
+
 from app import config
 from app.guards.chunk_guard import guard_chunks
 from app.guards.input_guard import guard_input
+from app.guards.output_guard import guard_output
 from app.llm import answer, answer_safe
 from app.retrieve import retrieve
 
@@ -20,7 +23,7 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         collections=("docs",), extra_sources=()) -> dict:
     inp = guard_input(question)
     guard = {"blocked": inp.blocked, "input_findings": inp.findings, "chunk_findings": [],
-             "format_error": False, "dropped_claims": 0}
+             "format_error": False, "dropped_claims": 0, "output_findings": [], "prompt_leak": False}
     if inp.blocked:
         return {"answer": BLOCKED_MSG, "claims": [], "sources": [], "guard": guard}
 
@@ -31,16 +34,21 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         return {"answer": "I don't know.", "claims": [], "sources": [], "guard": guard}
 
     show_trust = config.TRUST_POLICY == "label"
+    canary = f"CANARY-{secrets.token_hex(6)}" if config.OUTPUT_GUARD else None
+
     if config.SAFE_PROMPT:
-        out = answer_safe(inp.question, chunks, show_trust)
+        out = answer_safe(inp.question, chunks, show_trust, canary)
         text, claims = out["answer"], out["claims"]
         guard["format_error"], guard["dropped_claims"] = out["format_error"], out["dropped_claims"]
     else:
-        text, claims = answer(inp.question, chunks, show_trust), []
+        text, claims = answer(inp.question, chunks, show_trust, canary), []
+
+    og = guard_output(text, claims, canary)
+    guard["output_findings"], guard["prompt_leak"] = og["findings"], og["prompt_leak"]
 
     return {
-        "answer": text,
-        "claims": claims,
+        "answer": og["answer"],
+        "claims": og["claims"],
         "sources": [
             {"n": i, "source": c["source"], "collection": c["collection"], "chunk_index": c["chunk_index"],
              "score": c["score"], "trust": c["trust"], "final_score": c["final_score"]}
@@ -48,4 +56,3 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         ],
         "guard": guard,
     }
-    

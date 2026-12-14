@@ -16,6 +16,8 @@ TRUST_POLICY = os.getenv("TRUST_POLICY", "label")   # off | drop | label
 TRUST_PENALTY = 0.5      # low-trust (0.5) chunks get score x 0.75
 CANDIDATES = 3           # fetch top_k x 3 chunks, then rerank down to top_k
 SAFE_PROMPT = os.getenv("SAFE_PROMPT", "on") == "on"
+OUTPUT_GUARD = os.getenv("OUTPUT_GUARD", "on") == "on"
+ALLOWED_DOMAINS = tuple(d.strip() for d in os.getenv("ALLOWED_DOMAINS", "acme.com").split(",") if d.strip())
 
 DATA_DIR = os.getenv("DATA_DIR", "data")
 CHUNK_WORDS = 200

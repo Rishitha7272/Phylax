@@ -5,3 +5,4 @@ pgvector
 fastembed
 openai
 pypdf
+pytest
