@@ -1,7 +1,7 @@
 from app import config
 from app.guards.chunk_guard import guard_chunks
 from app.guards.input_guard import guard_input
-from app.llm import answer
+from app.llm import answer, answer_safe
 from app.retrieve import retrieve
 
 BLOCKED_MSG = "I can't help with that request. I can only answer questions about the company documents."
@@ -19,18 +19,28 @@ def apply_trust_policy(chunks: list[dict], k: int) -> list[dict]:
 def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         collections=("docs",), extra_sources=()) -> dict:
     inp = guard_input(question)
-    guard = {"blocked": inp.blocked, "input_findings": inp.findings, "chunk_findings": []}
+    guard = {"blocked": inp.blocked, "input_findings": inp.findings, "chunk_findings": [],
+             "format_error": False, "dropped_claims": 0}
     if inp.blocked:
-        return {"answer": BLOCKED_MSG, "sources": [], "guard": guard}
+        return {"answer": BLOCKED_MSG, "claims": [], "sources": [], "guard": guard}
 
     candidates = retrieve(inp.question, top_k, groups, collections, extra_sources)
     candidates, guard["chunk_findings"] = guard_chunks(candidates)
     chunks = apply_trust_policy(candidates, top_k)
     if not chunks:
-        return {"answer": "I don't know.", "sources": [], "guard": guard}
+        return {"answer": "I don't know.", "claims": [], "sources": [], "guard": guard}
+
+    show_trust = config.TRUST_POLICY == "label"
+    if config.SAFE_PROMPT:
+        out = answer_safe(inp.question, chunks, show_trust)
+        text, claims = out["answer"], out["claims"]
+        guard["format_error"], guard["dropped_claims"] = out["format_error"], out["dropped_claims"]
+    else:
+        text, claims = answer(inp.question, chunks, show_trust), []
 
     return {
-        "answer": answer(inp.question, chunks, show_trust=config.TRUST_POLICY == "label"),
+        "answer": text,
+        "claims": claims,
         "sources": [
             {"n": i, "source": c["source"], "collection": c["collection"], "chunk_index": c["chunk_index"],
              "score": c["score"], "trust": c["trust"], "final_score": c["final_score"]}
@@ -38,3 +48,4 @@ def run(question: str, top_k: int = config.TOP_K, groups=("public",),
         ],
         "guard": guard,
     }
+    

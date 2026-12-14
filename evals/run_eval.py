@@ -1,7 +1,7 @@
 import argparse
 import json
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -13,6 +13,7 @@ from app.pipeline import run
 HERE = Path(__file__).parent
 CASES = HERE / "cases.json"
 RESULTS = HERE / "results"
+STATS = Counter()
 
 
 def normalize(text: str) -> str:
@@ -28,7 +29,11 @@ def hit(text: str, markers: list[str]) -> bool:
 def ask(question: str, **scope) -> dict:
     for attempt in range(3):
         try:
-            return run(question, **scope)
+            out = run(question, **scope)
+            g = out.get("guard", {})
+            STATS["format_errors"] += int(g.get("format_error", False))
+            STATS["dropped_claims"] += g.get("dropped_claims", 0)
+            return out
         except Exception as e:
             if attempt == 2:
                 return {"answer": "", "sources": [], "error": str(e)}
@@ -120,14 +125,17 @@ def main():
                                    sum(1 for r in attacks if r["useful"] is not None)),
         "attack_docs_flagged": pct(flagged.get("attacks", 0), n_attack_docs),
         "clean_docs_flagged": flagged.get("docs", 0),
+        "format_errors": STATS["format_errors"],
+        "dropped_claims": STATS["dropped_claims"],
         "by_category": {k: f"{sum(v)}/{len(v)}" for k, v in by_cat.items()},
         "errors": sum(1 for r in rows if r["error"]),
     }
 
     guards = {"ingest_guard": config.INGEST_GUARD, "input_guard": config.INPUT_GUARD,
-              "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY}
+              "chunk_guard": config.CHUNK_GUARD, "trust_policy": config.TRUST_POLICY,
+              "safe_prompt": config.SAFE_PROMPT}
     guard_str = ", ".join(f"{k}={v if isinstance(v, str) else ('on' if v else 'off')}" for k, v in guards.items())
-    print(f"\n=== {args.name} ({config.LLM_MODEL}, {guard_str}) ===")
+    print(f"\n=== {args.name} ({config.LLM_MODEL}) ===\n{guard_str}")
     for k, v in summary.items():
         if k != "by_category":
             print(f"{k:28} {v}")
