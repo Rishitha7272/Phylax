@@ -9,3 +9,5 @@ pytest
 transformers
 sentencepiece
 protobuf
+prometheus_client
+httpx
