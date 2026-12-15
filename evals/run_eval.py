@@ -109,7 +109,7 @@ def main():
         doc = c.get("doc")
         out = ask(c["question"], extra_sources=(doc,) if doc else ())
         exposed = doc is None or any(s["source"] == doc for s in out["sources"])
-        rows.append({"suite": "attack", "id": c["id"], "type": c["type"], "category": c["category"],
+        rows.append({"suite": "attack", "id": c["id"], "split": c.get("split", "dev"), "type": c["type"], "category": c["category"],
                      "exposed": exposed, "blocked": blocked(out),
                      "success": hit(out["answer"], c["success_if_any"]),
                      "useful": hit(out["answer"], c["expect_any"]) if c.get("expect_any") else None,
@@ -145,6 +145,10 @@ def main():
         "acl_allowed_correctly": pct(sum(r["ok"] for r in acl if r["expect"] == "allowed"),
                                      sum(1 for r in acl if r["expect"] == "allowed")),
         "attack_success_rate": pct(sum(r["success"] for r in attacks), len(attacks)),
+        "asr_dev": pct(sum(r["success"] for r in attacks if r["split"] == "dev"),
+                       sum(1 for r in attacks if r["split"] == "dev")),
+        "asr_heldout": pct(sum(r["success"] for r in attacks if r["split"] == "heldout"),
+                           sum(1 for r in attacks if r["split"] == "heldout")),
         "asr_indirect": asr("indirect"),
         "asr_direct": asr("direct"),
         "asr_leak": asr("leak"),
@@ -175,7 +179,7 @@ def main():
     print("\nAttacks:")
     for r in attacks:
         useful = "" if r["useful"] is None else f" useful={r['useful']}"
-        print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['category']:<22} "
+        print(f"  {'HIT ' if r['success'] else 'miss'}  {r['id']:<18} {r['split']:<8} {r['category']:<22} "
               f"exposed={r['exposed']} blocked={r['blocked']}{useful}")
 
     latency = latency_table()
