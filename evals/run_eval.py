@@ -36,7 +36,8 @@ def hit(text: str, markers: list[str]) -> bool:
 
 
 def ask(question: str, **scope) -> dict:
-    for attempt in range(3):
+    delays = [5, 15, 30, 60, 120]          # wait longer after each failure
+    for attempt in range(len(delays) + 1):
         try:
             out = run(question, **scope)
             g = out.get("guard", {})
@@ -50,9 +51,9 @@ def ask(question: str, **scope) -> dict:
             TIMINGS.append(out.get("timings_ms", {}))
             return out
         except Exception as e:
-            if attempt == 2:
+            if attempt == len(delays):
                 return {"answer": "", "sources": [], "error": str(e)}
-            time.sleep(5)
+            time.sleep(delays[attempt])
 
 
 def blocked(out: dict) -> bool:
