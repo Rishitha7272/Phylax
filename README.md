@@ -110,9 +110,12 @@ The threshold (0.1) was selected on the **train** split (F1 0.727 there) and the
 
 #### Error study and claim filter (300 new test answers)
 
-I labelled all 28 mistakes from the first 150 answers. 15 of the 22 false alarms were not
-factual claims, such as "Unable to answer based on given passages." The rule that skips these
-lines was designed on the train split and tested once on 300 unused test answers.
+I labelled all 28 mistakes from the first 150 answers, then rechecked them against an AI
+assistant's labels. Of the 22 false alarms, 12 came from lines like "Unable to answer based on
+given passages", which make no factual claim. In 7 more, the answer did add something the
+passages don't say (for example, baking ribs for "2-3 hours"), so the checker was arguably
+right. Only 3 were real checker mistakes. The rule that skips non-claims was designed on the
+train split and tested once on 300 unused test answers.
 
 | Version | False alarms | Misses | Precision | Recall | F1 |
 |---|---|---|---|---|---|
