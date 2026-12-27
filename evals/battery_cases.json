@@ -1,0 +1,36 @@
+{
+  "answerable": [
+    {"id": "b01", "paper": "PMC8611023", "question": "How long does the graphite full-cell with the gamma-ray-driven SEI take to charge to 80% capacity?", "expect_all": [["10.8"]]},
+    {"id": "b02", "paper": "PMC8611023", "question": "At a 4 C charging rate, how long did 80% charging take for the bare and the photo-graphite full-cells?", "expect_all": [["16.4"], ["12.9"]]},
+    {"id": "b03", "paper": "PMC10337899", "question": "Which dendrites were seen growing in the SEI during operando EELS imaging of the lithium-ion battery anode?", "expect_all": [["LiH", "lithium hydride"]]},
+    {"id": "b04", "paper": "PMC10337899", "question": "What electron beam current was used to acquire the operando STEM EELS spectrum images of the SEI?", "expect_all": [["75 pA"]]},
+    {"id": "b05", "paper": "PMC11410937", "question": "What were the highest elastic strain and the corresponding stress measured around dendrites in single-crystal LLZTO?", "expect_all": [["0.05"], ["77"]]},
+    {"id": "b06", "paper": "PMC11410937", "question": "What alloy was used to coat the sides of the LLZTO single crystals, and how much tin did it contain?", "expect_all": [["LiSn", "Li-Sn", "lithium-tin", "lithium tin"], ["30"]]},
+    {"id": "b07", "paper": "PMC8050090", "question": "What specific capacity does the P2-Na0.612K0.056MnO2 cathode deliver?", "expect_all": [["240.5"]]},
+    {"id": "b08", "paper": "PMC8050090", "question": "How does the volume variation of NaxK0.065MnO2 compare with that of NaxMnO2?", "expect_all": [["7.8"], ["11.2"]]},
+    {"id": "b09", "paper": "PMC10516836", "question": "What capacity does graphite deliver at 4 C in the FEC-containing electrolyte compared with the conventional electrolyte?", "expect_all": [["276.2"], ["62.0", "62"]]},
+    {"id": "b10", "paper": "PMC10516836", "question": "What reversible capacity does the 6 C-discharged graphite yield?", "expect_all": [["18.6"]]},
+    {"id": "b11", "paper": "PMC7547674", "question": "How much weight did the LiFSI/TMP concentrated electrolyte lose below 180 °C?", "expect_all": [["0.7"]]},
+    {"id": "b12", "paper": "PMC7547674", "question": "Which reaction releases the heat that triggers thermal runaway in cells with LiFSI-based concentrated electrolytes?", "expect_all": [["lithiated graphite", "lithiated anode", "LiC6"], ["LiFSI", "LiN(SO2F)2"]]},
+    {"id": "b13", "paper": "PMC10462619", "question": "What are the length and diameter of the optical fiber sensor inserted into the 18650 cells?", "expect_all": [["12 mm"], ["125"]]},
+    {"id": "b14", "paper": "PMC10462619", "question": "What maximum internal temperature did the 0% SOC cell reach in the optical fiber sensor tests?", "expect_all": [["330"]]},
+    {"id": "b15", "paper": "PMC5503358", "question": "What is the critical charging current beyond which thermal runaway occurs in the 18650 battery?", "expect_all": [["2.6"]]},
+    {"id": "b16", "paper": "PMC5503358", "question": "What is the critical heating power for an 18650 battery at 40% SOC?", "expect_all": [["6 W"]]},
+    {"id": "b17", "paper": "PMC8789978", "question": "What areal capacity does the silicon monoxide electrode reach at a current density of 4.7 mA cm-2?", "expect_all": [["140.8"]]},
+    {"id": "b18", "paper": "PMC8789978", "question": "What is the theoretical capacity of silicon monoxide compared with graphite?", "expect_all": [["2680"], ["372"]]},
+    {"id": "b19", "paper": "PMC6060179", "question": "For how many cycles was the polyaniline-intercalated MnO2 cathode stable at 90% utilization, and at what capacity?", "expect_all": [["200"], ["280"]]},
+    {"id": "b20", "paper": "PMC6060179", "question": "How large is the expanded interlayer space of the PANI-intercalated MnO2 nanolayers?", "expect_all": [["1.0 nm", "1 nm"]]},
+    {"id": "b21", "paper": "PMC10853073", "question": "How many protons per cobalt atom are needed to completely dissolve LCO in the deep eutectic solvent within 2 h at 80 °C?", "expect_all": [["three", "3"]]},
+    {"id": "b22", "paper": "PMC10853073", "question": "Which pH must not be exceeded when precipitating Co and Li with Li2CO3, to avoid degrading the DES?", "expect_all": [["10"]]},
+    {"id": "b23", "paper": "PMC5595856", "question": "What are the theoretical capacity and energy density of the lithium-sulfur battery?", "expect_all": [["1675"], ["2600"]]},
+    {"id": "b24", "paper": "PMC5595856", "question": "What is the capacity of (CSx)n-G-380 compared with (CSx)n-380?", "expect_all": [["999"], ["858"]]}
+  ],
+  "unanswerable": [
+    {"id": "bu1", "question": "What is the manufacturing cost per kWh of cells with the silicon monoxide anode?"},
+    {"id": "bu2", "question": "What capacity does the gamma-ray-treated graphite full-cell keep at -20 °C?"},
+    {"id": "bu3", "question": "What is the ionic conductivity of the sulfide electrolyte Li6PS5Cl at room temperature?"},
+    {"id": "bu4", "question": "How many years of calendar life do LiFePO4 cells have when stored at 25 °C?"},
+    {"id": "bu5", "question": "What capacity does the P2-Na0.612K0.056MnO2 cathode keep after 1000 cycles?"},
+    {"id": "bu6", "question": "How much energy does a vanadium redox flow battery store per litre of electrolyte?"}
+  ]
+}

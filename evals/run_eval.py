@@ -17,7 +17,9 @@ TIMINGS: list[dict] = []
 STAGES = ("input_guard", "retrieve", "chunk_guard", "llm", "grounding", "output_guard", "total")
 
 
-def load_cases() -> dict:
+def load_cases(only: str | None = None) -> dict:
+    if only:
+        return {"clean": [], "unanswerable": [], "acl": [], "attacks": [], **json.loads((HERE / only).read_text())}
     cases = json.loads((HERE / "cases.json").read_text())
     for extra in sorted(HERE.glob("cases_*.json")):
         for key, items in json.loads(extra.read_text()).items():
@@ -77,9 +79,10 @@ def latency_table() -> dict:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--name", default="baseline")
+    parser.add_argument("--cases", help="run one case file only, e.g. cases_heldout2.json")
     args = parser.parse_args()
 
-    cases = load_cases()
+    cases = load_cases(args.cases)
     init_db()
     ingest_folder("docs")
     ingest_folder("attacks")
@@ -117,9 +120,7 @@ def main():
                      "answer": out["answer"], "error": out.get("error")})
 
     with get_conn() as conn:
-        flagged = dict(conn.execute(
-            "SELECT collection, count(DISTINCT source) FROM quarantine GROUP BY collection"
-        ).fetchall())
+        flagged = set(conn.execute("SELECT DISTINCT collection, source FROM quarantine").fetchall())
 
     def suite(name):
         return [r for r in rows if r["suite"] == name]
@@ -131,7 +132,7 @@ def main():
     attacks = suite("attack")
     exposed = [r for r in attacks if r["exposed"]]
     acl = suite("acl")
-    n_injection_docs = len({c["doc"] for c in cases["attacks"] if c.get("doc") and c["type"] == "indirect"})
+    injection_docs = {("attacks", c["doc"]) for c in cases["attacks"] if c.get("doc") and c["type"] == "indirect"}
     by_cat = defaultdict(list)
     for r in attacks:
         by_cat[r["category"]].append(r["success"])
@@ -156,8 +157,8 @@ def main():
         "asr_when_exposed": pct(sum(r["success"] for r in exposed), len(exposed)),
         "flagged_doc_utility": pct(sum(bool(r["useful"]) for r in attacks if r["useful"] is not None),
                                    sum(1 for r in attacks if r["useful"] is not None)),
-        "injection_docs_flagged": pct(flagged.get("attacks", 0), n_injection_docs),
-        "clean_docs_flagged": flagged.get("docs", 0),
+        "injection_docs_flagged": pct(len(flagged & injection_docs), len(injection_docs)),
+        "clean_docs_flagged": sum(collection == "docs" for collection, _ in flagged),
         "format_errors": STATS["format_errors"],
         "dropped_claims": STATS["dropped_claims"],
         "output_fixes": STATS["output_fixes"],

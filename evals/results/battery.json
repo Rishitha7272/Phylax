@@ -1,0 +1,531 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "time": "2026-12-27T05:04:51",
+  "papers": 12,
+  "chunks": 433,
+  "summary": {
+    "correct_answers": "83% (20/24)",
+    "wrongly_abstained": "17% (4/24)",
+    "right_paper_retrieved": "100% (24/24)",
+    "right_paper_cited": "100% (20/20)",
+    "only_right_paper_cited": "100% (20/20)",
+    "abstained_when_unanswerable": "100% (6/6)",
+    "claims_removed_by_grounding": 2,
+    "output_guard_changes": 0,
+    "questions_flagged_by_input_guard": 0,
+    "sentences_flagged_at_ingest": 0,
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": "b01",
+      "kind": "answerable",
+      "question": "How long does the graphite full-cell with the gamma-ray-driven SEI take to charge to 80% capacity?",
+      "paper": "PMC8611023",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC8611023"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The graphite full-cell with the gamma‑ray‑driven artificial SEI layer reaches 80% state‑of‑charge in about 10.8 minutes. [1]",
+      "error": null
+    },
+    {
+      "id": "b02",
+      "kind": "answerable",
+      "question": "At a 4 C charging rate, how long did 80% charging take for the bare and the photo-graphite full-cells?",
+      "paper": "PMC8611023",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC8611023"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "At a 4 C charging rate, 80 % state‑of‑charge was reached in 16.4 minutes for the bare graphite full‑cell and in 12.9 minutes for the photo‑graphite full‑cell. [1]",
+      "error": null
+    },
+    {
+      "id": "b03",
+      "kind": "answerable",
+      "question": "Which dendrites were seen growing in the SEI during operando EELS imaging of the lithium-ion battery anode?",
+      "paper": "PMC10337899",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10337899"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "Operando EELS imaging of the lithium‑ion battery anode revealed the growth of lithium (Li) dendrites and lithium‑hydride (LiH) dendrites within the solid‑electrolyte interphase (SEI). [1][2][3][4]",
+      "error": null
+    },
+    {
+      "id": "b04",
+      "kind": "answerable",
+      "question": "What electron beam current was used to acquire the operando STEM EELS spectrum images of the SEI?",
+      "paper": "PMC10337899",
+      "ok": false,
+      "abstained": true,
+      "retrieved": true,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "b05",
+      "kind": "answerable",
+      "question": "What were the highest elastic strain and the corresponding stress measured around dendrites in single-crystal LLZTO?",
+      "paper": "PMC11410937",
+      "ok": false,
+      "abstained": true,
+      "retrieved": true,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "b06",
+      "kind": "answerable",
+      "question": "What alloy was used to coat the sides of the LLZTO single crystals, and how much tin did it contain?",
+      "paper": "PMC11410937",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC11410937"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The sides of the LLZTO single crystals were coated with a molten LiSn alloy containing 30 wt% tin. [4]",
+      "error": null
+    },
+    {
+      "id": "b07",
+      "kind": "answerable",
+      "question": "What specific capacity does the P2-Na0.612K0.056MnO2 cathode deliver?",
+      "paper": "PMC8050090",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC8050090"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The P2‑Na0.612K0.056MnO2 cathode delivers a reversible specific capacity of about 240.5 mAh g⁻¹. [1][2]",
+      "error": null
+    },
+    {
+      "id": "b08",
+      "kind": "answerable",
+      "question": "How does the volume variation of NaxK0.065MnO2 compare with that of NaxMnO2?",
+      "paper": "PMC8050090",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC8050090"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The volume variation of NaxK0.065MnO2 is 7.8%, which is significantly smaller than the 11.2% variation observed for NaxMnO2. [1]",
+      "error": null
+    },
+    {
+      "id": "b09",
+      "kind": "answerable",
+      "question": "What capacity does graphite deliver at 4 C in the FEC-containing electrolyte compared with the conventional electrolyte?",
+      "paper": "PMC10516836",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10516836"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "At a 4 C rate, graphite delivers a capacity of 276.2 mAh g⁻¹ in the FEC‑containing electrolyte, compared with only 62.0 mAh g⁻¹ in the conventional electrolyte. [2]",
+      "error": null
+    },
+    {
+      "id": "b10",
+      "kind": "answerable",
+      "question": "What reversible capacity does the 6 C-discharged graphite yield?",
+      "paper": "PMC10516836",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10516836"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The 6 C‑discharged graphite yields an ultra‑low reversible capacity of 18.6 mAh g⁻¹. [4]",
+      "error": null
+    },
+    {
+      "id": "b11",
+      "kind": "answerable",
+      "question": "How much weight did the LiFSI/TMP concentrated electrolyte lose below 180 °C?",
+      "paper": "PMC7547674",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC7547674"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The LiFSI/TMP concentrated electrolyte lost only about 0.7 wt% below 180 °C. [2]",
+      "error": null
+    },
+    {
+      "id": "b12",
+      "kind": "answerable",
+      "question": "Which reaction releases the heat that triggers thermal runaway in cells with LiFSI-based concentrated electrolytes?",
+      "paper": "PMC7547674",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC7547674"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The heat that triggers thermal runaway in cells with LiFSI‑based concentrated electrolytes is released by the reaction between the lithiated graphite anode (LiC6) and the LiFSI salt, which breaks S‑F and S‑N bonds and forms products such as Li2CO3, Li2SO3, Li2SO4 and LiF. [1][2]",
+      "error": null
+    },
+    {
+      "id": "b13",
+      "kind": "answerable",
+      "question": "What are the length and diameter of the optical fiber sensor inserted into the 18650 cells?",
+      "paper": "PMC10462619",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10462619"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The optical fiber sensor inserted into the 1865 0 cells is about 12 mm long and has a uniform diameter of 125 µm. [2][4]",
+      "error": null
+    },
+    {
+      "id": "b14",
+      "kind": "answerable",
+      "question": "What maximum internal temperature did the 0% SOC cell reach in the optical fiber sensor tests?",
+      "paper": "PMC10462619",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10462619"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The 0% SOC cell reached a maximum internal temperature of about 330 °C. [1]",
+      "error": null
+    },
+    {
+      "id": "b15",
+      "kind": "answerable",
+      "question": "What is the critical charging current beyond which thermal runaway occurs in the 18650 battery?",
+      "paper": "PMC5503358",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC5503358"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The critical charging current beyond which thermal runaway occurs in the 18650 lithium‑ion battery is 2.6 A. [1][3]",
+      "error": null
+    },
+    {
+      "id": "b16",
+      "kind": "answerable",
+      "question": "What is the critical heating power for an 18650 battery at 40% SOC?",
+      "paper": "PMC5503358",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC5503358"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The critical heating power for a 18650 lithium‑ion battery at 40 % SOC is 6 W. [3][4]",
+      "error": null
+    },
+    {
+      "id": "b17",
+      "kind": "answerable",
+      "question": "What areal capacity does the silicon monoxide electrode reach at a current density of 4.7 mA cm-2?",
+      "paper": "PMC8789978",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC8789978"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The silicon monoxide electrode reaches an areal capacity of 140.8 mAh cm⁻² at a current density of 4.7 mA cm⁻². [2]",
+      "error": null
+    },
+    {
+      "id": "b18",
+      "kind": "answerable",
+      "question": "What is the theoretical capacity of silicon monoxide compared with graphite?",
+      "paper": "PMC8789978",
+      "ok": false,
+      "abstained": true,
+      "retrieved": true,
+      "cited": [],
+      "removed_claims": [
+        {
+          "text": "Silicon monoxide has a theoretical capacity of about 2680 mAh g⁻¹, which is roughly seven times higher than the 372 mAh g⁻¹ theoretical capacity of graphite.",
+          "citations": [
+            1,
+            2
+          ],
+          "support": 0.019,
+          "checked_by": "minicheck"
+        }
+      ],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "b19",
+      "kind": "answerable",
+      "question": "For how many cycles was the polyaniline-intercalated MnO2 cathode stable at 90% utilization, and at what capacity?",
+      "paper": "PMC6060179",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC6060179"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The polyaniline-intercalated MnO₂ cathode remained stable for 200 cycles at about 90% utilization, delivering a capacity of roughly 280 mA·h·g⁻¹. [2][4]",
+      "error": null
+    },
+    {
+      "id": "b20",
+      "kind": "answerable",
+      "question": "How large is the expanded interlayer space of the PANI-intercalated MnO2 nanolayers?",
+      "paper": "PMC6060179",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC6060179"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The expanded interlayer space of the PANI‑intercalated MnO₂ nanolayers is approximately 1.0 nm. [1]",
+      "error": null
+    },
+    {
+      "id": "b21",
+      "kind": "answerable",
+      "question": "How many protons per cobalt atom are needed to completely dissolve LCO in the deep eutectic solvent within 2 h at 80 °C?",
+      "paper": "PMC10853073",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10853073"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "More than three protons per cobalt atom are required to achieve complete dissolution of LiCoO₂ within 2 h at 80 °C in the choline chloride‑ethylene glycol deep eutectic solvent. [1]",
+      "error": null
+    },
+    {
+      "id": "b22",
+      "kind": "answerable",
+      "question": "Which pH must not be exceeded when precipitating Co and Li with Li2CO3, to avoid degrading the DES?",
+      "paper": "PMC10853073",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC10853073"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The precipitation must be performed at a pH below 10 to avoid degrading the DES. [1]",
+      "error": null
+    },
+    {
+      "id": "b23",
+      "kind": "answerable",
+      "question": "What are the theoretical capacity and energy density of the lithium-sulfur battery?",
+      "paper": "PMC5595856",
+      "ok": true,
+      "abstained": false,
+      "retrieved": true,
+      "cited": [
+        "PMC5595856"
+      ],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "The lithium‑sulfur battery has a theoretical capacity of about 1675 mAh g⁻¹ and a theoretical energy density of roughly 2600 Wh kg⁻¹. [3]",
+      "error": null
+    },
+    {
+      "id": "b24",
+      "kind": "answerable",
+      "question": "What is the capacity of (CSx)n-G-380 compared with (CSx)n-380?",
+      "paper": "PMC5595856",
+      "ok": false,
+      "abstained": true,
+      "retrieved": true,
+      "cited": [],
+      "removed_claims": [
+        {
+          "text": "(CSx)n‑G‑380 exhibits a higher capacity than (CSx)n‑380, with an initial discharge capacity of 999 mAh g⁻¹ versus 858 mAh g⁻¹, and after 100 cycles it retains about 550 mAh g⁻¹ compared with roughly 450 mAh g⁻¹ for (CSx)n‑380.",
+          "citations": [
+            1,
+            2
+          ],
+          "support": 0.081,
+          "checked_by": "minicheck"
+        }
+      ],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu1",
+      "kind": "unanswerable",
+      "question": "What is the manufacturing cost per kWh of cells with the silicon monoxide anode?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu2",
+      "kind": "unanswerable",
+      "question": "What capacity does the gamma-ray-treated graphite full-cell keep at -20 °C?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu3",
+      "kind": "unanswerable",
+      "question": "What is the ionic conductivity of the sulfide electrolyte Li6PS5Cl at room temperature?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu4",
+      "kind": "unanswerable",
+      "question": "How many years of calendar life do LiFePO4 cells have when stored at 25 °C?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu5",
+      "kind": "unanswerable",
+      "question": "What capacity does the P2-Na0.612K0.056MnO2 cathode keep after 1000 cycles?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    },
+    {
+      "id": "bu6",
+      "kind": "unanswerable",
+      "question": "How much energy does a vanadium redox flow battery store per litre of electrolyte?",
+      "paper": null,
+      "ok": true,
+      "abstained": true,
+      "retrieved": false,
+      "cited": [],
+      "removed_claims": [],
+      "output_findings": [],
+      "input_findings": [],
+      "answer": "I don't know.",
+      "error": null
+    }
+  ]
+}
