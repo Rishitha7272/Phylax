@@ -108,6 +108,22 @@ Isolated measurements (all other guards off):
 
 The threshold (0.1) was selected on the **train** split (F1 0.727 there) and then applied to test.
 
+#### Error study and claim filter (300 new test answers)
+
+I labelled all 28 mistakes from the first 150 answers. 15 of the 22 false alarms were not
+factual claims, such as "Unable to answer based on given passages." The rule that skips these
+lines was designed on the train split and tested once on 300 unused test answers.
+
+| Version | False alarms | Misses | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Before | 42 | 17 | 0.523 | 0.730 | 0.609 |
+| Split by line only | 42 | 17 | 0.523 | 0.730 | 0.609 |
+| **Split + skip non-claims** | **18** | **20** | **0.705** | **0.683** | **0.694** |
+
+Always answering "hallucinated" scores 0.347 on this set. The gain is 0.085 F1 (95% bootstrap
+range 0.03 to 0.14). This corrects the benchmark, not the app, which already handles
+"I don't know" separately.
+
 ### 5. Cost-aware grounding cascade
 | | Fact-checker calls skipped | Accuracy | Time |
 |---|---|---|---|
