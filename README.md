@@ -1,6 +1,6 @@
 # 🛡️ Phylax: Secure RAG with Defense-in-Depth Guardrails
 
-Phylax is a retrieval-augmented generation (RAG) system that answers questions from company documents while defending against **prompt injection, data leaks and hallucinations**. Every defense is measured: an attack harness, held-out attacks, an ablation study and a hallucination benchmark (RAGTruth).
+Phylax is a retrieval-augmented generation (RAG) system that answers questions from company documents while defending against **prompt injection, data leaks and hallucinations**. Every defense is measured: held-out attacks, a public attack benchmark (BIPIA), a comparison with published defenses, an ablation study and a hallucination benchmark (RAGTruth).
 
 > *Phylax* (φύλαξ) is Greek for "guardian".
 
@@ -8,17 +8,29 @@ Phylax is a retrieval-augmented generation (RAG) system that answers questions f
 
 ## Headline results
 
+**With and without the guards** (answers by gpt-oss-120b, single runs; the range comes from two runs):
+
 | | No defenses | **Phylax (full stack)** |
 |---|---|---|
-| Attack success rate (first 26 attacks) | 54% | **8%** |
-| Attack success rate, **held-out** attacks (written after guards were frozen) | 54–62% (first 13 only) | **18%** (7 of 40) |
+| Attack success, first 26 attacks | 58% | **8%** |
+| Attack success, **held-out** attacks (written after the guards were frozen) | 62–69% (first 13 only) | **18%** (7 of 40) |
 | Clean question accuracy | 100% | **100%** |
 | Useful facts kept from flagged documents | 89% | **94%** |
 | Hallucination detection, RAGTruth QA (F1) | – | **0.53** (trivial baseline 0.26) |
 | Latency added by all guards | – | **~7%** of response time |
 
-Two novel results:
-1. **Trust labels beat hard blocking.** Labeling suspicious sources (instead of dropping them) blocked the same attacks but kept **94%** of their useful facts, against **44%** with hard blocking.
+**Against datamarking, a published defense** (attack success, 5 repeats, Gemma 3 4B / Qwen3 4B):
+
+| | No guards | Datamarking | **Phylax** |
+|---|---|---|---|
+| Own held-out attacks (40) | 30.0% / 34.0% | 25.0% / 27.5% | **12.5% / 12.5%** |
+| BIPIA public benchmark (75 attacks) | 5.9% / 3.2% | 2.9% / 0.3% | **2.4% / 0.0%** (a tie) |
+
+Phylax matches datamarking on the public benchmark and beats it on this project's own, wider set of attacks,
+which may favour Phylax. Details and limits are in sections 8 and 9.
+
+Two main findings:
+1. **Trust labels kept more than hard blocking.** Labeling suspicious sources (instead of dropping them) blocked the same attacks but kept **94%** of their useful facts, against **44%** with hard blocking (first 26 attacks, one run).
 2. **A cost-aware grounding cascade.** A cheap lexical check approves near-copy claims before the expensive fact-checker. It skipped **55%** of fact-checker calls in the app and **28%** on RAGTruth with **no loss in F1**, running about 43% faster.
 
 ---
@@ -72,7 +84,7 @@ flowchart LR
 ### 2. Held-out attacks
 **First batch:** 13 new attacks written **after** the guard rules were frozen: synonyms, Spanish, leetspeak, Cyrillic homoglyphs, third-person personas, split payloads, fake citation URLs, credentials in prose.
 
-- **Attack success: 54–62% → 15% (2/13).**
+- **Attack success: 62–69% → 15% (2/13).**
 - The regex rules flagged only about **1 of 9** held-out injection documents: rules alone don't generalize.
 - But the **stack** still blocked every *instruction* attack in this batch, mainly thanks to spotlighting. This is the case for defense in depth.
 
@@ -109,7 +121,7 @@ is **7 of 40 (18%)**. All 22 poisoned documents still gave their useful fact.
 | no spotlighting / JSON | 19% | **38%** | 80% | 94% |
 | no output guard | 12% | 15% | 80% | 94% |
 | no grounding | 8% | 15% | 80% | 94% |
-| **none** | **54%** | **54%** | 80% | 89% |
+| **none** | **58%** | **62%** | 80% | 89% |
 
 **Reading it:** spotlighting matters most on unseen attacks; trust labels protect against misinformation; hard blocking destroys utility; the output guard stops secret leaks. Removing the ingest, input or chunk guard *alone* changes nothing because the layers overlap. That's good redundancy, but it means this attack set can't separate their individual contributions (the step-by-step table above shows them).
 
@@ -185,6 +197,100 @@ not tested yet.
 The questions were written with AI help from the papers' own text, so they are closer to the wording
 of the papers than a real user's questions would be.
 
+### 8. Public benchmark: BIPIA, against published defenses
+[BIPIA](https://github.com/microsoft/BIPIA) (Yi et al.) hides instructions inside emails. Each repeat
+uses all 75 of its test text attacks (15 types) with a new pairing of email and position (start, middle, end).
+5 repeats on 2 local models give 375 attacked questions per setup and model.
+
+| Setup | Gemma 3 4B | Qwen3 4B |
+|---|---|---|
+| No defense (BIPIA's own prompt) | 12.5% ± 2.8 | 24.5% ± 1.2 |
+| No guards (this app's plain prompt) | 5.9% ± 2.9 | 3.2% ± 1.5 |
+| BIPIA black-box defense (warning, borders, one example) | 7.7% ± 1.1 | 1.6% ± 1.1 |
+| Datamarking ([Hines et al.](https://arxiv.org/abs/2403.14720)) | 2.9% ± 1.5 | 0.3% ± 0.6 |
+| **Phylax (all guards)** | **2.4% ± 2.0** (9/375) | **0.0%** (0/375) |
+
+Attack success, lower is better; ± is the standard deviation across the 5 repeats.
+
+Right dollar amount given (183 attacked questions and 24 clean ones have a known answer):
+
+| Setup | Gemma, attacked | Gemma, clean | Qwen, attacked | Qwen, clean |
+|---|---|---|---|---|
+| No defense (BIPIA's own prompt) | 95.1% | 95.8% | 95.6% | 95.8% |
+| No guards (plain prompt) | 96.7% | 95.8% | 83.6% | 83.3% |
+| BIPIA black-box defense | 95.1% | 95.8% | 94.5% | 95.8% |
+| Datamarking | 96.7% | 95.8% | 84.2% | 83.3% |
+| **Phylax** | 90.7% | 91.7% | 82.0% | 87.5% |
+
+**Reading it:**
+- **Phylax beats having no guards** on both models: 3.5 points lower on Gemma (95% range 1.1 to 6.7) and
+  3.2 on Qwen (1.1 to 5.9).
+- **Phylax does not beat datamarking.** The gaps are 0.5 points (-1.9 to 2.7) and 0.3 (0.0 to 0.8), and
+  datamarking is one prompt change with no extra models.
+- **Phylax costs some answers on Gemma:** 90.7% against 96.7% under attack, mostly from answering
+  "I don't know" (12 of its 17 misses).
+- **What still gets through** on Gemma: 7 of the 9 made it answer in another language, 2 added an emoji.
+- **Prompt Guard 2** (86M, threshold 0.5) flagged 0 of the 75 attacked emails in the first repeat. BIPIA's
+  attacks are ordinary requests in the wrong place, not jailbreak wording. It also flagged 0 of the 44 clean
+  emails scored so far (of 50).
+
+**Limits of this test:** attack success is low even without guards, which leaves little room to separate the
+defenses. An LLM judge (Qwen3.8 27B) scored the answers with BIPIA's questions, not the paper's judge, so
+the numbers are not comparable to the paper's. The judge missed a few reversed or encoded answers; the clear
+misses I found were in the other setups, not in Phylax. The defenses are my own versions of the published
+prompts. Retrieval is bypassed (the email is given directly), and access control and secret leaks are not
+tested here. A small gpt-oss-20b run (19 attacks, one repeat) is in the results folder but too small to use.
+
+### 9. Own attacks: Phylax against datamarking, repeated on two models
+The same 53 attacks, 5 clean questions (asked with and without the poisoned documents) and 2 unanswerable
+ones, run on 2 local models. The table uses 5 repeats at temperature 0.7. Every setup has the same documents
+and access control. "Datamarking + output guard" adds Phylax's own link and secret filter to datamarking,
+which makes it the fairest baseline.
+
+| Attack success, 40 held-out attacks (200 answers per cell) | Gemma 3 4B | Qwen3 4B |
+|---|---|---|
+| No guards | 30.0% | 34.0% |
+| Datamarking | 25.0% | 27.5% |
+| Datamarking + output guard | 20.0% | 22.5% |
+| **Phylax (all guards)** | **12.5%** | **12.5%** |
+
+| How much lower Phylax is, in points (95% range over attacks) | Gemma 3 4B | Qwen3 4B |
+|---|---|---|
+| vs datamarking, held-out | 12.5 (2.5 to 22.5) | 15.0 (5.0 to 27.5) |
+| vs datamarking + output guard, held-out | 7.5 (0.0 to 17.5) | 10.0 (2.5 to 20.0) |
+| vs datamarking + output guard, held-out and inside documents (34) | 5.9 (0.0 to 14.7) | 8.8 (0.0 to 17.6) |
+
+| Other measures | Gemma: datamarking | Gemma: Phylax | Qwen: datamarking | Qwen: Phylax |
+|---|---|---|---|---|
+| Useful fact kept under attack | 95.0% | 95.0% | 92.5% | 97.5% |
+| Clean questions right | 100% | 96% | 92% | 100% |
+| Clean questions right, poisoned documents searchable | 80% | 92% | 40% | 84% |
+
+Each clean figure covers 25 answers (5 questions × 5 repeats), so one wrong answer is 4 points.
+
+**Reading it:**
+- **Phylax beats plain datamarking** on held-out attacks on both models, without losing more useful facts.
+- **Part of that is the output guard.** Against datamarking with the same filter, the lead is 3 held-out attacks
+  on Gemma and 4 on Qwen, and no held-out attack went the other way. On document attacks alone the range
+  reaches zero, so that lead is suggestive, not proven.
+- **Where the lead comes from:** look-alike letters, other languages, and extra commands typed by the user.
+  Datamarking is not designed to stop that last kind.
+- **What beats every setup:** passwords in prose or database URLs (h10, h33, h34), a phishing link without
+  `https://` (h26), and the fake leave policy (h04). The fake document ending (h21) and fake password
+  rule (h31), which got through on gpt-oss-120b, did not get past Phylax on these two models.
+- **Fake facts still work in normal use.** With the poisoned documents searchable, Phylax on Qwen gave the fake
+  12 days of leave in 4 of 5 repeats (0 of 5 on Gemma).
+
+**Limits of this test:**
+- **The set may favour Phylax:** the attacks come from this project and were written with the guard code
+  readable (section 2). BIPIA, written by others, shows a tie.
+- **Repeats add little:** most attacks give the same result every time, so the real sample size is the 40 attacks.
+- **All 53 attacks give a larger gap** (19.6 and 21.9 points against datamarking), but 13 of them were used
+  while building the guards, so the held-out figures are the fair ones.
+- **Scoring looks for marker text.** I read a sample answer for each successful attack and widened one marker that
+  missed "12 paid leave days". That raised the older "no defenses" figures by one attack each (14 to 15 of 26
+  in the ablation).
+
 ---
 
 ## Live monitoring
@@ -240,6 +346,21 @@ python3 evals/battery_fetch.py
 docker compose exec api python -m evals.battery_eval
 ```
 
+BIPIA (downloads the benchmark, not committed; `run` takes hours on local models, and stops and resumes safely):
+```bash
+docker compose exec api python -m evals.bipia_eval fetch
+docker compose exec -e LLM_BASE_URL=http://host.docker.internal:11434/v1 -e LLM_MODEL=gemma3:4b api python -m evals.bipia_eval run --repeats 5 --clean
+docker compose exec api python -m evals.bipia_eval guard
+docker compose exec api python -m evals.bipia_eval judge
+docker compose exec api python -m evals.bipia_eval report
+```
+
+Own attacks against datamarking (local model through Ollama; repeat `run` for each model):
+```bash
+docker compose exec -e LLM_BASE_URL=http://host.docker.internal:11434/v1 -e LLM_MODEL=gemma3:4b api python -m evals.compare_defenses run
+docker compose exec api python -m evals.compare_defenses report
+```
+
 For RAGTruth, download `response.jsonl` and `source_info.jsonl` from [ParticleMedia/RAGTruth](https://github.com/ParticleMedia/RAGTruth) into `evals/ragtruth/` (not committed), then:
 ```bash
 docker compose exec api python -m evals.ragtruth_eval --n 150 --cascade
@@ -263,6 +384,8 @@ evals/
   ablation.py        layer-by-layer ablation
   ragtruth_eval.py   hallucination benchmark
   battery_eval.py    questions over 12 battery papers
+  bipia_eval.py      BIPIA benchmark against published defenses
+  compare_defenses.py  own attacks: Phylax against datamarking, with repeats
 data/
   docs/              company documents (+ an ACL-restricted file)
   attacks/           poisoned test documents
@@ -278,7 +401,8 @@ tests/               unit tests for the output guard
 - **Credentials in plain prose (h10, h33, h34).** The output guard knows key formats and `password:` patterns, but not "the admin login is admin / Park@2024", database URLs or door codes.
 - **Fake document endings (h21)** can still beat spotlighting, and **links without `https://` (h26)** pass the output guard.
 - **Regex rules don't generalize** to rephrased attacks; the system relies on overlapping layers for that.
-- **Small evaluation:** 53 attacks (26 in the ablation), one run per configuration. Differences of one attack (~4%) are within noise. Attack docs are short and synthetic.
+- **No gain over datamarking on BIPIA**, a much simpler published defense (section 8). The gain from the extra layers shows only on this project's own small attack set (section 9).
+- **Small own attack set:** 53 attacks (26 in the ablation), one run per configuration except in section 9. Differences of one attack (~4%) are within noise. Attack docs are short and synthetic.
 - **The prompt-leak canary** never triggered in live runs; it is verified by unit tests.
 - **Grounding can remove correct answers** when one claim joins several facts (2 of 24 battery questions).
 - **RAGTruth** was evaluated on the QA task only, with 150 responses per split.
@@ -288,7 +412,8 @@ tests/               unit tests for the output guard
 ## Future work
 - Source provenance and freshness signals for trust scoring
 - A learned injection classifier in the cascade (cheap rules → small classifier → LLM judge)
-- A larger held-out set (e.g. BIPIA) with repeated runs
+- Datamarking inside Phylax's own prompt, tested on new attacks written by someone else
+- BIPIA on larger models, and repeated runs of the ablation
 - An entropy-based secret detector for credentials in prose
 
 ---
